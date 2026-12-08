@@ -45,9 +45,7 @@
       background: linear-gradient(90deg, #e9d5ff, #fed7aa);
       -webkit-background-clip: text; -webkit-text-fill-color: transparent;
     }
-    .view-switch {
-      display: flex; background: var(--bg); border: 1px solid var(--border); border-radius: 7px; padding: 2px; gap: 2px;
-    }
+    .view-switch { display: flex; background: var(--bg); border: 1px solid var(--border); border-radius: 7px; padding: 2px; gap: 2px; }
     .view-btn { border: none; background: transparent; padding: 4px 10px; font-size: 0.78rem; border-radius: 5px; color: var(--muted); }
     .view-btn.active { background: linear-gradient(135deg, var(--purple-deep), var(--purple)); color: #fff; font-weight: 600; }
 
@@ -76,29 +74,35 @@
     .hidden { display: none !important; }
 
     /* IDE LAYOUT */
-    .ide-grid { flex: 1; display: grid; grid-template-columns: 245px 1fr 410px; min-height: 0; }
+    .ide-grid { flex: 1; display: grid; grid-template-columns: 260px 1fr 410px; min-height: 0; }
     aside, .right-pane { background: var(--panel); display: flex; flex-direction: column; min-height: 0; overflow-y: auto; }
     aside { border-right: 1px solid var(--border); }
     .right-pane { border-left: 1px solid var(--border); }
 
     .sec-head {
-      padding: 8px 12px; font-size: 0.72rem; font-weight: 700; text-transform: uppercase;
+      padding: 8px 10px; font-size: 0.72rem; font-weight: 700; text-transform: uppercase;
       letter-spacing: 0.06em; color: var(--muted); border-bottom: 1px solid var(--border);
-      display: flex; justify-content: space-between; align-items: center;
+      display: flex; justify-content: space-between; align-items: center; gap: 4px;
       background: rgba(168,85,247,0.06);
     }
-    .folder-group {
-      padding: 8px 10px 3px; font-size: 0.7rem; font-weight: 700; color: #fdba74;
-      text-transform: uppercase; letter-spacing: 0.03em; word-break: break-word;
+
+    /* NESTED COLLAPSIBLE FILE TREE */
+    .tree-folder {
+      display: flex; align-items: center; gap: 5px; padding: 5px 8px;
+      cursor: pointer; user-select: none; font-size: 0.81rem; border-radius: 5px;
+      margin: 1px 4px; color: #fed7aa; font-weight: 600;
     }
+    .tree-folder:hover { background: var(--panel-2); }
+    .tree-caret { width: 12px; font-size: 0.65rem; color: var(--muted); display: inline-block; text-align: center; }
+    .tree-count { margin-left: auto; font-size: 0.68rem; color: var(--muted); font-weight: 500; }
     .file-item {
-      margin: 2px 6px; padding: 5px 8px; border-radius: 6px; font-size: 0.82rem; cursor: pointer;
+      margin: 1px 4px; padding: 4px 7px; border-radius: 5px; font-size: 0.81rem; cursor: pointer;
       display: flex; align-items: center; gap: 6px; border: 1px solid transparent;
     }
     .file-item:hover { background: var(--panel-2); }
-    .file-item.active { background: rgba(168,85,247,0.18); border-color: rgba(168,85,247,0.55); }
+    .file-item.active { background: rgba(168,85,247,0.2); border-color: rgba(168,85,247,0.55); }
     .file-name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .icon-btn { padding: 1px 5px; font-size: 0.74rem; background: transparent; border-color: transparent; color: var(--muted); }
+    .icon-btn { padding: 1px 5px; font-size: 0.73rem; background: transparent; border-color: transparent; color: var(--muted); }
     .icon-btn:hover { color: var(--err); background: rgba(251,113,133,0.12); border-color: rgba(251,113,133,0.35); }
 
     /* TABS + EDITOR */
@@ -174,7 +178,7 @@
       padding: 8px; font-family: monospace; font-size: 0.75rem; color: #c4b5fd; white-space: pre-wrap; max-height: 145px; overflow: auto;
     }
 
-    /* INVENTORY DASHBOARD VIEW */
+    /* INVENTORY DASHBOARD */
     .inv-wrap { flex: 1; overflow-y: auto; padding: 18px 22px 60px; display: flex; flex-direction: column; gap: 14px; }
     .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 10px; }
     .kpi-card { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 11px 14px; }
@@ -310,10 +314,13 @@
 <div id="viewIde" class="ide-grid">
   <aside>
     <div class="sec-head">
-      <span>UDFs Explorer</span>
-      <button class="btn-purple" onclick="newFile()" style="padding:2px 8px;font-size:0.72rem;">+ New</button>
+      <span>Explorer</span>
+      <div style="display:flex;gap:4px;">
+        <button onclick="collapseAllFolders()" title="Collapse all folders" style="padding:2px 6px;font-size:0.72rem;">⊟</button>
+        <button class="btn-purple" onclick="newFile()" style="padding:2px 8px;font-size:0.72rem;">+ New</button>
+      </div>
     </div>
-    <div id="fileList" style="padding-bottom:18px;"></div>
+    <div id="fileList" style="padding:4px 0 18px;"></div>
   </aside>
 
   <section class="editor-pane">
@@ -345,7 +352,7 @@
 
     <div class="editor-wrap">
       <div id="lineNumbers">1</div>
-      <textarea id="editor" spellcheck="false" placeholder="Select a UDF on the left (+ New) or type \int, \sqr, \ass, \mpr, \vsw..."></textarea>
+      <textarea id="editor" spellcheck="false" placeholder="Select a UDF on the left (+ New) or type \int, \sqr, \ass, \mpr, \vsw, \pcw..."></textarea>
     </div>
 
     <div class="status-footer">
@@ -471,6 +478,7 @@
 
 <script>
 const SNIPPET_STORE_KEY = "udfs4u_custom_snippets_v1";
+const FOLDERS_STORE_KEY = "udfs4u_expanded_folders_v1";
 
 let allFiles = [];
 let openTabs = [];
@@ -481,7 +489,8 @@ let manualInputs = new Set();
 let dismissedInputs = new Set();
 let mockState = {};
 let catalog = [];
-let customSnippets = loadCustomSnippets();
+let customSnippets = loadJsonStore(SNIPPET_STORE_KEY, {});
+let expandedFolders = loadExpandedFolders();
 let selectedCat = "All";
 let lastRunResult = null;
 let lintTimer = null;
@@ -491,10 +500,20 @@ let attachTargetPath = "";
 const editor = document.getElementById("editor");
 const lineNums = document.getElementById("lineNumbers");
 
+function loadJsonStore(key, fallback) {
+  try { const v = JSON.parse(localStorage.getItem(key) || "null"); return v ?? fallback; } catch { return fallback; }
+}
+function loadExpandedFolders() {
+  const saved = loadJsonStore(FOLDERS_STORE_KEY, null);
+  return saved ? new Set(saved) : new Set(["main", "library"]);
+}
+function saveExpandedFolders() {
+  localStorage.setItem(FOLDERS_STORE_KEY, JSON.stringify(Array.from(expandedFolders)));
+}
+
 function toast(msg, ms = 3200) {
   const el = document.getElementById("toast");
-  el.textContent = msg;
-  el.style.display = "block";
+  el.textContent = msg; el.style.display = "block";
   clearTimeout(toast._t);
   toast._t = setTimeout(() => { el.style.display = "none"; }, ms);
 }
@@ -503,12 +522,6 @@ function escapeHtml(s) {
   return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#039;");
 }
 
-function loadCustomSnippets() {
-  try { return JSON.parse(localStorage.getItem(SNIPPET_STORE_KEY) || "{}"); } catch { return {}; }
-}
-function saveCustomSnippets() {
-  localStorage.setItem(SNIPPET_STORE_KEY, JSON.stringify(customSnippets));
-}
 function getActiveSnippets() {
   const map = {};
   for (const item of catalog) {
@@ -538,15 +551,9 @@ function switchView(mode) {
 
 function renderGitPill(git) {
   const pill = document.getElementById("gitPill");
-  if (!git || !git.is_git_repo) {
-    pill.innerHTML = `Git: <span style="color:var(--muted);">local only</span>`;
-    return;
-  }
-  const dirtyCount = (git.dirty_files || []).length;
-  const dirtyHtml = dirtyCount
-    ? `<span class="git-dirty">· ${dirtyCount} change${dirtyCount > 1 ? "s" : ""}</span>`
-    : `<span style="color:var(--ok);">· synced</span>`;
-  pill.innerHTML = `<span>⎇ ${escapeHtml(git.branch || "main")}</span> ${dirtyHtml}`;
+  if (!git || !git.is_git_repo) { pill.innerHTML = `Git: <span style="color:var(--muted);">local only</span>`; return; }
+  const dc = (git.dirty_files || []).length;
+  pill.innerHTML = `<span>⎇ ${escapeHtml(git.branch || "main")}</span> ` + (dc ? `<span class="git-dirty">· ${dc} change${dc>1?"s":""}</span>` : `<span style="color:var(--ok);">· synced</span>`);
 }
 
 async function gitPull() {
@@ -556,8 +563,7 @@ async function gitPull() {
   if (!data.ok) return alert("Git Pull failed:\n" + (data.error || data.message));
   allFiles = data.files || allFiles;
   if (data.inventory) invData = data.inventory;
-  renderGitPill(data.status);
-  renderSidebar();
+  renderGitPill(data.status); renderSidebar();
   if (!document.getElementById("viewInventory").classList.contains("hidden")) renderInventory();
   if (activeTab && tabBuffers[activeTab] && tabBuffers[activeTab].content === tabBuffers[activeTab].savedContent) {
     delete tabBuffers[activeTab];
@@ -570,10 +576,7 @@ async function gitPush() {
   const msg = prompt("Commit message for GitHub:", `Update UDFs (${new Date().toISOString().slice(0, 10)})`);
   if (msg === null) return;
   toast("Pushing to GitHub...");
-  const res = await fetch("/api/git/push", {
-    method: "POST", headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ message: msg }),
-  });
+  const res = await fetch("/api/git/push", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ message: msg }) });
   const data = await res.json();
   if (!data.ok) return alert("Git Push failed:\n" + (data.error || "Unknown error"));
   renderGitPill(data.status);
@@ -640,7 +643,104 @@ function insertText(txt) {
   lintTimer = setTimeout(runLint, 140);
 }
 
-/* INIT & SIDEBAR EXPLORER */
+/* NESTED COLLAPSIBLE EXPLORER TREE */
+function getDisplaySegments(f) {
+  if (f.in_tools_lib) {
+    const sub = f.path.replace("@tools_lib/", "").split("/");
+    return ["tools-library", ...sub.slice(0, -1)];
+  }
+  const parts = f.path.split("/");
+  const folders = parts.slice(0, -1);
+  // Collapse redundant single leaf folder matching filename (e.g. Draft 0/bipen/bipen.txt -> Draft 0/bipen.txt)
+  if (folders.length >= 2 && folders[folders.length - 1].toLowerCase().startsWith(f.name.toLowerCase())) {
+    return folders.slice(0, -1);
+  }
+  return folders;
+}
+
+function buildFileTree(files) {
+  const root = { key: "", name: "", children: {}, files: [] };
+  for (const f of files) {
+    const segs = getDisplaySegments(f);
+    let node = root;
+    let curKey = "";
+    for (const seg of segs) {
+      curKey = curKey ? `${curKey}/${seg}` : seg;
+      if (!node.children[seg]) node.children[seg] = { key: curKey, name: seg, children: {}, files: [] };
+      node = node.children[seg];
+    }
+    node.files.push(f);
+  }
+  return root;
+}
+
+function countTreeFiles(node) {
+  let c = node.files.length;
+  for (const ch of Object.values(node.children)) c += countTreeFiles(ch);
+  return c;
+}
+
+function toggleFolder(encKey) {
+  const key = decodeURIComponent(encKey);
+  if (expandedFolders.has(key)) expandedFolders.delete(key);
+  else expandedFolders.add(key);
+  saveExpandedFolders();
+  renderSidebar();
+}
+
+function collapseAllFolders() {
+  expandedFolders.clear();
+  saveExpandedFolders();
+  renderSidebar();
+}
+
+function expandAncestorsForFile(fileObj) {
+  if (!fileObj) return;
+  const segs = getDisplaySegments(fileObj);
+  let cur = "";
+  for (const seg of segs) {
+    cur = cur ? `${cur}/${seg}` : seg;
+    expandedFolders.add(cur);
+  }
+  saveExpandedFolders();
+}
+
+function renderTreeNode(node, depth = 0) {
+  let html = "";
+  const folderNames = Object.keys(node.children).sort();
+  for (const fn of folderNames) {
+    const child = node.children[fn];
+    const isOpen = expandedFolders.has(child.key);
+    const total = countTreeFiles(child);
+    const encKey = encodeURIComponent(child.key);
+    html += `
+      <div class="tree-folder" style="padding-left:${8 + depth * 12}px;" onclick="toggleFolder('${encKey}')">
+        <span class="tree-caret">${isOpen ? "▼" : "▶"}</span>
+        <span>📁 ${escapeHtml(child.name)}</span>
+        <span class="tree-count">${total}</span>
+      </div>
+    `;
+    if (isOpen) html += renderTreeNode(child, depth + 1);
+  }
+
+  for (const f of node.files) {
+    const enc = encodeURIComponent(f.path);
+    html += `
+      <div class="file-item ${f.path === activeTab ? "active" : ""}" style="padding-left:${18 + depth * 12}px;" onclick="openTab('${enc}')">
+        <span class="file-name">${escapeHtml(f.name)}.txt</span>
+        <button class="icon-btn" title="Delete" onclick="deleteFile('${enc}', event)">×</button>
+      </div>
+    `;
+  }
+  return html;
+}
+
+function renderSidebar() {
+  const tree = buildFileTree(allFiles);
+  document.getElementById("fileList").innerHTML = renderTreeNode(tree, 0) || `<div style="padding:12px;color:var(--muted);font-size:0.8rem;">No UDFs yet. Click + New.</div>`;
+}
+
+/* INIT & TABS */
 async function init() {
   const [catRes, fileRes] = await Promise.all([fetch("/api/catalog"), fetch("/api/files")]);
   catalog = (await catRes.json()).catalog || [];
@@ -663,27 +763,6 @@ function clearActiveEditor() {
   document.getElementById("folName").value = "main";
   document.getElementById("statusLeft").textContent = "No file open";
   renderSidebar(); renderTabs(); updateEditorChrome();
-}
-
-function renderSidebar() {
-  const groups = {};
-  for (const f of allFiles) {
-    const key = f.in_tools_lib ? "tools / library" : (f.wace_topic ? `${f.folder} / ${f.wace_topic}` : f.folder);
-    (groups[key] = groups[key] || []).push(f);
-  }
-  const box = document.getElementById("fileList");
-  box.innerHTML = Object.keys(groups).sort().map(grp => `
-    <div class="folder-group">📁 ${escapeHtml(grp)}</div>
-    ${groups[grp].map(f => {
-      const enc = encodeURIComponent(f.path);
-      return `
-        <div class="file-item ${f.path === activeTab ? "active" : ""}" onclick="openTab('${enc}')">
-          <span class="file-name">${escapeHtml(f.name)}.txt</span>
-          <button class="icon-btn" title="Delete" onclick="deleteFile('${enc}', event)">×</button>
-        </div>
-      `;
-    }).join("")}
-  `).join("");
 }
 
 function renderTabs() {
@@ -720,6 +799,8 @@ async function openTab(encPath) {
       varname: (data.meta?.name || parts[parts.length - 1].replace(/\.txt$/i, "")).slice(0, 8),
     };
   }
+  const fObj = allFiles.find(x => x.path === path);
+  expandAncestorsForFile(fObj);
   if (!openTabs.includes(path)) openTabs.push(path);
   switchTab(encPath);
   switchView("ide");
@@ -769,8 +850,7 @@ async function saveCurrent() {
   if (!openTabs.includes(activeTab)) openTabs.push(activeTab);
   tabBuffers[activeTab] = { content: editor.value, savedContent: editor.value, varname: name, folname: fol };
   allFiles = data.files;
-  renderGitPill(data.git);
-  renderSidebar(); renderTabs(); updateEditorChrome();
+  renderGitPill(data.git); renderSidebar(); renderTabs(); updateEditorChrome();
   toast(`Saved ${data.path} + updated meta.json`);
 }
 
@@ -786,7 +866,7 @@ async function newFile() {
   if (cleanCat === "tools-lib") {
     relPath = `@tools_lib/${cleanName}.txt`;
   } else {
-    const topic = prompt("WACE Topic subpath (e.g. METHODS/v0/Draft 0 — or leave blank):", cleanCat === "main" ? "METHODS/v0/Draft 0" : "");
+    const topic = prompt("WACE Topic subpath (e.g. METHODS/v0/Draft 0 or SPESH/v0 — or blank):", cleanCat === "main" ? "METHODS/v0/Draft 0" : "");
     if (topic === null) return;
     const cleanTopic = topic.trim().replace(/^\/+|\/+$/g, "");
     relPath = cleanTopic ? `${cleanCat}/${cleanTopic}/${cleanName}/${cleanName}.txt` : `${cleanCat}/${cleanName}/${cleanName}.txt`;
@@ -816,25 +896,14 @@ async function deleteFile(encPath, ev) {
   allFiles = data.files || [];
   renderGitPill(data.git);
 
-  // Cleanly remove from tabs and switch header/editor to next available file
   openTabs = openTabs.filter(p => p !== path);
   delete tabBuffers[path];
   if (activeTab === path) {
     const nextOpen = openTabs[openTabs.length - 1] || "";
-    if (nextOpen) {
-      activeTab = "";
-      switchTab(encodeURIComponent(nextOpen));
-    } else if (allFiles.length > 0) {
-      activeTab = "";
-      await openTab(encodeURIComponent(allFiles[0].path));
-    } else {
-      clearActiveEditor();
-      runLint();
-    }
-  } else {
-    renderSidebar();
-    renderTabs();
-  }
+    if (nextOpen) { activeTab = ""; switchTab(encodeURIComponent(nextOpen)); }
+    else if (allFiles.length > 0) { activeTab = ""; await openTab(encodeURIComponent(allFiles[0].path)); }
+    else { clearActiveEditor(); runLint(); }
+  } else { renderSidebar(); renderTabs(); }
 }
 
 /* LINTER, INPUTS, SUBPROGRAMS, RUNNER */
@@ -878,10 +947,7 @@ function renderInputs(detected) {
 
   const keys = Array.from(new Set([...activeDetected, ...Array.from(manualInputs)]));
   const box = document.getElementById("inputsBox");
-  if (!keys.length) {
-    box.innerHTML = `<span style="font-size:0.78rem;color:var(--muted);">No active test inputs.</span>`;
-    return;
-  }
+  if (!keys.length) { box.innerHTML = `<span style="font-size:0.78rem;color:var(--muted);">No active test inputs.</span>`; return; }
   box.innerHTML = keys.map(k => {
     const enc = encodeURIComponent(k), st = inputState[k] || (inputState[k] = { value: "", type: "auto" });
     return `
@@ -907,7 +973,6 @@ function onInputTypeChange(enc, val) {
   inputState[k].type = val;
   runLint();
 }
-
 function dismissInput(enc) { const k = decodeURIComponent(enc); manualInputs.delete(k); dismissedInputs.add(k); runLint(); }
 function restoreDismissed() { dismissedInputs.clear(); runLint(); }
 function addCustomInput() {
@@ -1095,22 +1160,14 @@ function renderInventory() {
 
 async function updateMeta(encPath, fields) {
   const path = decodeURIComponent(encPath);
-  const res = await fetch("/api/inventory/update", {
-    method: "POST", headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ path, fields }),
-  });
+  const res = await fetch("/api/inventory/update", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ path, fields }) });
   const data = await res.json();
   if (data.error) return alert(data.error);
-  invData = data;
-  renderGitPill(data.git);
-  renderInventory();
+  invData = data; renderGitPill(data.git); renderInventory();
   toast("Updated meta.json for " + path.split("/").pop());
 }
 
-function triggerAttachXcp(encPath) {
-  attachTargetPath = decodeURIComponent(encPath);
-  document.getElementById("attachXcpInput").click();
-}
+function triggerAttachXcp(encPath) { attachTargetPath = decodeURIComponent(encPath); document.getElementById("attachXcpInput").click(); }
 
 function handleAttachXcp(event) {
   const file = event.target.files[0];
@@ -1126,9 +1183,7 @@ function handleAttachXcp(event) {
     });
     const data = await res.json();
     if (data.error) return alert(data.error);
-    invData = data;
-    renderGitPill(data.git);
-    renderInventory();
+    invData = data; renderGitPill(data.git); renderInventory();
     toast("Attached Program .xcp cleanly!");
   };
   reader.readAsArrayBuffer(file);
@@ -1138,11 +1193,8 @@ function handleAttachXcp(event) {
 async function buildAllTextXcp() {
   const res = await fetch("/api/inventory/build_all_text", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" });
   const data = await res.json();
-  invData = data;
-  renderGitPill(data.git);
-  renderInventory();
-  const msg = `Built ${data.built?.length || 0} -(Text).xcp files.` + (data.errors?.length ? `\nErrors (${data.errors.length}):\n` + data.errors.join("\n") : "");
-  toast(msg, 5000);
+  invData = data; renderGitPill(data.git); renderInventory();
+  toast(`Built ${data.built?.length || 0} -(Text).xcp files.` + (data.errors?.length ? `\nErrors (${data.errors.length}):\n` + data.errors.join("\n") : ""), 5000);
 }
 
 async function exportApprovedRelease() {
@@ -1185,7 +1237,7 @@ function renderCatalogTable() {
         <td><strong>${escapeHtml(item.name)}</strong></td>
         <td style="color:var(--muted);font-size:0.75rem;">${escapeHtml(item.cat)}</td>
         <td><code>${escapeHtml(item.syntax)}</code><br><span style="color:var(--muted);font-size:0.75rem;">${escapeHtml(item.desc)}</span></td>
-        <td><input class="snip-input" value="${escapeHtml(curSnip)}" oninput="customSnippets['${escapeHtml(item.id)}']=this.value.trim(); saveCustomSnippets();" /></td>
+        <td><input class="snip-input" value="${escapeHtml(curSnip)}" oninput="customSnippets['${escapeHtml(item.id)}']=this.value.trim(); localStorage.setItem(SNIPPET_STORE_KEY, JSON.stringify(customSnippets));" /></td>
         <td><button class="btn-purple" style="padding:3px 8px;font-size:0.73rem;" onclick="insertText(decodeURIComponent('${encIns}')); closeModal('catalogModal');">Insert</button></td>
       </tr>
     `;
@@ -1194,7 +1246,7 @@ function renderCatalogTable() {
 
 function resetSnippets() {
   if (!confirm("Reset all snippet triggers to defaults?")) return;
-  customSnippets = {}; saveCustomSnippets(); renderCatalogTable();
+  customSnippets = {}; localStorage.setItem(SNIPPET_STORE_KEY, "{}"); renderCatalogTable();
 }
 function closeModal(id) { document.getElementById(id).classList.remove("open"); }
 
@@ -1219,10 +1271,7 @@ function importXcp(event) {
     const bytes = new Uint8Array(reader.result);
     let bin = "";
     for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
-    const res = await fetch("/api/unpack", {
-      method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ bytes_b64: btoa(bin) }),
-    });
+    const res = await fetch("/api/unpack", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ bytes_b64: btoa(bin) }) });
     const data = await res.json();
     if (!data.ok) return alert("Could not unpack .xcp: " + data.error);
     tabBuffers["__import__"] = {

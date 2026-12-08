@@ -1,10 +1,14 @@
+
+
 import base64
+import cmath
 from datetime import datetime
 import http.server
 import io
 import json
 import math
 import os
+import random
 import re
 import socketserver
 import subprocess
@@ -153,6 +157,8 @@ def git_push(commit_msg: str = "") -> dict:
 CASIO_CATALOG = [
     {"id": "sym_assign", "name": "⇒", "insert": "⇒", "cat": "Symbols", "snip": "\\ass", "syntax": "expr ⇒ var", "desc": "Assign value/expression to variable"},
     {"id": "sym_int", "name": "∫(", "insert": "∫(", "cat": "Symbols", "snip": "\\int", "syntax": "∫(expr, var [, low, high])", "desc": "Indefinite or definite integral"},
+    {"id": "sym_sigma", "name": "Σ(", "insert": "Σ(", "cat": "Symbols", "snip": "\\sig", "syntax": "Σ(expr, var, start, end)", "desc": "Summation notation"},
+    {"id": "sym_prod", "name": "Π(", "insert": "Π(", "cat": "Symbols", "snip": "\\pip", "syntax": "Π(expr, var, start, end)", "desc": "Product notation"},
     {"id": "sym_sqrt", "name": "√(", "insert": "√(", "cat": "Symbols", "snip": "\\sqr", "syntax": "√(expr)", "desc": "Square root"},
     {"id": "sym_mul", "name": "×", "insert": "×", "cat": "Symbols", "snip": "\\mul", "syntax": "a × b", "desc": "Multiplication"},
     {"id": "sym_div", "name": "÷", "insert": "÷", "cat": "Symbols", "snip": "\\div", "syntax": "a ÷ b", "desc": "Division"},
@@ -168,6 +174,9 @@ CASIO_CATALOG = [
     {"id": "ide_mprint", "name": "mprint(", "insert": "mprint(", "cat": "IDE Helper", "snip": "\\mpr", "syntax": "mprint(col1, col2, ...)", "desc": "IDE helper: adds a matrix row; compiles to trn(augment(listToMat(...)))"},
     {"id": "ide_vswap", "name": "var-swap", "insert": "fx|lim(y,y,var)=x⇒fx\n", "cat": "IDE Helper", "snip": "\\vsw", "syntax": "fx|lim(y,y,var)=x⇒fx", "desc": "Casio trick: swap variable held in `var` to dummy `x`"},
 
+    {"id": "fn_piecewise", "name": "piecewise", "insert": "piecewise(", "cat": "CAS/Algebra", "snip": "\\pcw", "syntax": "piecewise(c1, v1 [, c2, v2, ...], def)", "desc": "Piecewise / hybrid conditional expression"},
+    {"id": "fn_judge", "name": "judge", "insert": "judge(", "cat": "CAS/Algebra", "snip": "\\jdg", "syntax": "judge(expr)", "desc": "Returns TRUE or FALSE for condition"},
+    {"id": "fn_isPrime", "name": "isPrime", "insert": "isPrime(", "cat": "CAS/Algebra", "snip": "\\isp", "syntax": "isPrime(n)", "desc": "Checks if integer is prime"},
     {"id": "fn_solve", "name": "solve", "insert": "solve(", "cat": "CAS/Algebra", "snip": "\\sol", "syntax": "solve(eq, var)", "desc": "Solve equation symbolically"},
     {"id": "fn_cSolve", "name": "cSolve", "insert": "cSolve(", "cat": "CAS/Algebra", "snip": "\\cso", "syntax": "cSolve(eq, var)", "desc": "Solve equation over complex numbers"},
     {"id": "fn_dSolve", "name": "dSolve", "insert": "dSolve(", "cat": "CAS/Algebra", "snip": "\\dso", "syntax": "dSolve(ode, x, y)", "desc": "Solve differential equation"},
@@ -199,6 +208,9 @@ CASIO_CATALOG = [
     {"id": "fn_ref", "name": "ref", "insert": "ref(", "cat": "Matrix/List", "snip": "\\ref", "syntax": "ref(Mat)", "desc": "Row echelon form"},
     {"id": "fn_ident", "name": "ident", "insert": "ident(", "cat": "Matrix/List", "snip": "\\ide", "syntax": "ident(n)", "desc": "n x n identity matrix"},
     {"id": "fn_fill", "name": "fill", "insert": "fill(", "cat": "Matrix/List", "snip": "\\fil", "syntax": "fill(val, rows [, cols])", "desc": "Create filled list or matrix"},
+    {"id": "fn_subMat", "name": "subMat", "insert": "subMat(", "cat": "Matrix/List", "snip": "\\sub", "syntax": "subMat(Mat, r1, c1, r2, c2)", "desc": "Extract submatrix"},
+    {"id": "fn_rowDim", "name": "rowDim", "insert": "rowDim(", "cat": "Matrix/List", "snip": "\\rdm", "syntax": "rowDim(Mat)", "desc": "Number of rows"},
+    {"id": "fn_colDim", "name": "colDim", "insert": "colDim(", "cat": "Matrix/List", "snip": "\\cdm", "syntax": "colDim(Mat)", "desc": "Number of columns"},
     {"id": "fn_dim", "name": "dim", "insert": "dim(", "cat": "Matrix/List", "snip": "\\dim", "syntax": "dim(listOrMat)", "desc": "Dimension / length"},
     {"id": "fn_seq", "name": "seq", "insert": "seq(", "cat": "Matrix/List", "snip": "\\seq", "syntax": "seq(expr, var, start, end [, step])", "desc": "Generate sequence list"},
     {"id": "fn_sum", "name": "sum", "insert": "sum(", "cat": "Matrix/List", "snip": "\\sum", "syntax": "sum(list)", "desc": "Sum elements of list"},
@@ -217,7 +229,8 @@ CASIO_CATALOG = [
     {"id": "fn_ln", "name": "ln", "insert": "ln(", "cat": "Math/Trig", "snip": "\\lnx", "syntax": "ln(x)", "desc": "Natural logarithm"},
     {"id": "fn_log", "name": "log", "insert": "log(", "cat": "Math/Trig", "snip": "\\log", "syntax": "log(base, x) or log(x)", "desc": "Logarithm"},
     {"id": "fn_abs", "name": "abs", "insert": "abs(", "cat": "Math/Trig", "snip": "\\abs", "syntax": "abs(x)", "desc": "Absolute value"},
-    {"id": "fn_int", "name": "int", "insert": "int(", "cat": "Math/Trig", "snip": "\\itg", "syntax": "int(x)", "desc": "Integer part"},
+    {"id": "fn_int", "name": "int", "insert": "int(", "cat": "Math/Trig", "snip": "\\itg", "syntax": "int(x)", "desc": "Integer part (toward 0)"},
+    {"id": "fn_intg", "name": "intg", "insert": "intg(", "cat": "Math/Trig", "snip": "\\ing", "syntax": "intg(x)", "desc": "Greatest integer <= x (floor)"},
     {"id": "fn_frac", "name": "frac", "insert": "frac(", "cat": "Math/Trig", "snip": "\\frc", "syntax": "frac(x)", "desc": "Fractional part"},
     {"id": "fn_round", "name": "round", "insert": "round(", "cat": "Math/Trig", "snip": "\\rnd", "syntax": "round(x [, digits])", "desc": "Round number"},
     {"id": "fn_mod", "name": "mod", "insert": "mod(", "cat": "Math/Trig", "snip": "\\mod", "syntax": "mod(a, b)", "desc": "Modulo remainder"},
@@ -235,11 +248,16 @@ CASIO_CATALOG = [
     {"id": "fn_mean", "name": "mean", "insert": "mean(", "cat": "Stats/Prob", "snip": "\\mea", "syntax": "mean(list [, freq])", "desc": "Arithmetic mean"},
     {"id": "fn_median", "name": "median", "insert": "median(", "cat": "Stats/Prob", "snip": "\\med", "syntax": "median(list)", "desc": "Median"},
     {"id": "fn_stdDev", "name": "stdDev", "insert": "stdDev(", "cat": "Stats/Prob", "snip": "\\std", "syntax": "stdDev(list)", "desc": "Sample standard deviation"},
-    {"id": "fn_normPDf", "name": "normPDf", "insert": "normPDf(", "cat": "Stats/Prob", "snip": "\\npd", "syntax": "normPDf(x, sigma, mu)", "desc": "Normal PDF"},
-    {"id": "fn_normCDf", "name": "normCDf", "insert": "normCDf(", "cat": "Stats/Prob", "snip": "\\ncd", "syntax": "normCDf(low, up, sigma, mu)", "desc": "Normal CDF"},
-    {"id": "fn_invNormCDf", "name": "invNormCDf", "insert": "invNormCDf(", "cat": "Stats/Prob", "snip": "\\inc", "syntax": "invNormCDf(tail, area, sigma, mu)", "desc": "Inverse Normal CDF"},
+    {"id": "fn_variance", "name": "variance", "insert": "variance(", "cat": "Stats/Prob", "snip": "\\var", "syntax": "variance(list)", "desc": "Sample variance"},
+    {"id": "fn_normPDf", "name": "normPDf", "insert": "normPDf(", "cat": "Stats/Prob", "snip": "\\npd", "syntax": "normPDf(x [, sigma, mu])", "desc": "Normal PDF"},
+    {"id": "fn_normCDf", "name": "normCDf", "insert": "normCDf(", "cat": "Stats/Prob", "snip": "\\ncd", "syntax": "normCDf(low, up [, sigma, mu])", "desc": "Normal CDF"},
+    {"id": "fn_invNormCDf", "name": "invNormCDf", "insert": "invNormCDf(", "cat": "Stats/Prob", "snip": "\\inc", "syntax": "invNormCDf([tail,] area [, sigma, mu])", "desc": "Inverse Normal CDF"},
     {"id": "fn_binomPDf", "name": "binomPDf", "insert": "binomPDf(", "cat": "Stats/Prob", "snip": "\\bpd", "syntax": "binomPDf(x, n, p)", "desc": "Binomial PDF"},
     {"id": "fn_binomCDf", "name": "binomCDf", "insert": "binomCDf(", "cat": "Stats/Prob", "snip": "\\bcd", "syntax": "binomCDf(low, up, n, p)", "desc": "Binomial CDF"},
+    {"id": "fn_poissonPDf", "name": "poissonPDf", "insert": "poissonPDf(", "cat": "Stats/Prob", "snip": "\\ppd", "syntax": "poissonPDf(x, lambda)", "desc": "Poisson PDF"},
+    {"id": "fn_poissonCDf", "name": "poissonCDf", "insert": "poissonCDf(", "cat": "Stats/Prob", "snip": "\\pcd", "syntax": "poissonCDf(low, up, lambda)", "desc": "Poisson CDF"},
+    {"id": "fn_geoPDf", "name": "geoPDf", "insert": "geoPDf(", "cat": "Stats/Prob", "snip": "\\gpd", "syntax": "geoPDf(x, p)", "desc": "Geometric PDF"},
+    {"id": "fn_geoCDf", "name": "geoCDf", "insert": "geoCDf(", "cat": "Stats/Prob", "snip": "\\gcd", "syntax": "geoCDf(low, up, p)", "desc": "Geometric CDF"},
 
     {"id": "cmd_GetType", "name": "GetType", "insert": "GetType ", "cat": "Strings/Types", "snip": "\\gty", "syntax": "GetType expr, var", "desc": "Stores type string (NUM, STR, EXPR, LIST, MAT)"},
     {"id": "cmd_StrSrc", "name": "StrSrc", "insert": "StrSrc ", "cat": "Strings/Types", "snip": "\\srs", "syntax": "StrSrc s1, s2, out [, start]", "desc": "1-indexed substring search into out"},
@@ -282,13 +300,19 @@ HANDBOOK_COMMANDS = {
 
 BUILTIN_FUNCS = {
     item["name"] for item in CASIO_CATALOG
-    if item["insert"].endswith("(") and item["name"] not in ("∫(", "√(", "mprint(")
-} | {"sqrt", "mprint", "asin", "acos", "atan", "sinh", "cosh", "tanh", "floor", "ceil", "min", "max", "exp"}
+    if item["insert"].endswith("(") and item["name"] not in ("∫(", "√(", "Σ(", "Π(", "mprint(")
+} | {
+    "sqrt", "mprint", "asin", "acos", "atan", "sinh", "cosh", "tanh",
+    "asinh", "acosh", "atanh", "cot", "sec", "csc", "floor", "ceil",
+    "min", "max", "exp", "signum", "binomialPDf", "binomialCDf",
+    "tPDf", "tCDf", "rand", "randList", "inv", "eigVl"
+}
 
 KEYWORDS = {
     "If", "Then", "ElseIf", "Else", "IfEnd", "For", "To", "Step", "Next",
     "While", "WhileEnd", "Do", "LpWhile", "Switch", "Case", "Default",
-    "SwitchEnd", "And", "Or", "Not", "Xor", "Try", "Except", "TryEnd"
+    "SwitchEnd", "And", "Or", "Not", "Xor", "Try", "Except", "TryEnd",
+    "TRUE", "FALSE"
 } | set(HANDBOOK_COMMANDS.keys())
 
 ALL_KNOWN_NAMES = KEYWORDS | BUILTIN_FUNCS
@@ -530,7 +554,6 @@ def read_meta_for_txt(txt_full_path: str, rel_txt_path: str) -> dict:
 
 def write_meta_for_txt(txt_full_path: str, rel_txt_path: str, updates: dict = None):
     if rel_txt_path.startswith(TOOLS_LIB_PREFIX):
-        # Keep tools/library subprograms clean unless meta.json already exists there
         meta_path = os.path.join(os.path.dirname(txt_full_path), "meta.json")
         if not os.path.isfile(meta_path):
             return read_meta_for_txt(txt_full_path, rel_txt_path)
@@ -558,7 +581,7 @@ def get_full_inventory() -> dict:
     items = []
     for f in list_udf_files():
         if f["in_tools_lib"]:
-            continue  # Inventory dashboard tracks udfs/ products; tools/library/ appears in Explorer & Dependencies
+            continue
         rel = f["path"]
         full = safe_file_path(rel)
         meta = read_meta_for_txt(full, rel)
@@ -604,7 +627,6 @@ def get_full_inventory() -> dict:
 
 
 def resolve_subprogram(call_name: str, current_folder: str):
-    """Search tools/library/, udfs/<current_folder>/, udfs/library/, and udfs/main/ for <name>.txt."""
     if "\\" in call_name:
         fol, name = call_name.split("\\", 1)
         search_roots = [(TOOLS_LIBRARY_DIR, TOOLS_LIB_PREFIX)] if fol.lower() == "library" else []
@@ -634,7 +656,7 @@ def resolve_subprogram(call_name: str, current_folder: str):
 
 
 # ==============================================================================
-# PARSING, MPRINT + VAR-SWAP COMPILER, LINTER & RUNNER
+# PARSING, MPRINT + VAR-SWAP COMPILER, LINTER
 # ==============================================================================
 
 def split_top_level(s: str, sep: str = ",") -> list:
@@ -756,18 +778,10 @@ def compile_mprint_to_casio(code: str):
 
 
 def compile_var_swap(code: str, input_types: dict = None, dummy_var: str = "x") -> str:
-    """
-    If any input is marked type 'VAR', automatically wrap:
-      1) Every EXPR input: If GetType == "EXPR", fx|lim(y,y,var)=x => fx
-      2) Every Return expr: convert EXPR/MAT/LIST back using x=lim(y,y,var)
-    Skipped if developer already wrote lim(y,y, manually.
-    """
     if not input_types:
         return code
     var_names = [k for k, t in input_types.items() if t == "VAR"]
-    if not var_names:
-        return code
-    if "lim(y,y," in code:
+    if not var_names or "lim(y,y," in code:
         return code
 
     target_var = var_names[0]
@@ -783,7 +797,6 @@ def compile_var_swap(code: str, input_types: dict = None, dummy_var: str = "x") 
         ])
 
     lines = code.replace("\r\n", "\n").replace("\r", "\n").split("\n")
-    # Insert setup right after leading Local declarations (or at top)
     insert_at = 0
     for idx, raw in enumerate(lines):
         s = strip_comments(raw)
@@ -793,7 +806,6 @@ def compile_var_swap(code: str, input_types: dict = None, dummy_var: str = "x") 
             break
 
     merged = lines[:insert_at] + setup_lines + lines[insert_at:]
-
     final_lines = []
     for raw in merged:
         s = strip_comments(raw)
@@ -1060,7 +1072,7 @@ def lint_code(code: str, varname: str = "file", folname: str = "main", current_f
     if active_dismissed:
         warnings.append(
             f"Dismissed as symbolic labels: {', '.join(active_dismissed)} "
-            f"(on a real ClassPad, if a student has a global variable with that name in Main, it will substitute its value unless quoted)."
+            f"(on a real ClassPad, if a global variable with that name exists in Main, it will substitute its value unless quoted)."
         )
 
     return {
@@ -1069,6 +1081,94 @@ def lint_code(code: str, varname: str = "file", folname: str = "main", current_f
         "subprograms": subprograms, "compiled_preview": compiled_preview,
     }
 
+
+# ==============================================================================
+# PURE-PYTHON MATH & STATS HELPERS (Casio fx-CP400 Accurate Argument Orders)
+# ==============================================================================
+
+def _norm_cdf_std(z: float) -> float:
+    if z == float("inf"):
+        return 1.0
+    if z == float("-inf"):
+        return 0.0
+    return 0.5 * (1.0 + math.erf(z / math.sqrt(2.0)))
+
+
+def _inv_norm_std(p: float) -> float:
+    """Acklam's inverse normal CDF approximation (error < 1.15e-9)."""
+    if p <= 0.0:
+        return float("-inf")
+    if p >= 1.0:
+        return float("inf")
+    a = [-3.969683028665376e+01, 2.209460984245205e+02, -2.759285104469687e+02,
+         1.383577518672690e+02, -3.066479806614716e+01, 2.506628277459239e+00]
+    b = [-5.447609879822406e+01, 1.615858368580409e+02, -1.556989798598866e+02,
+         6.680131188771972e+01, -1.328068155288572e+01]
+    c = [-7.784894002430293e-03, -3.223964580411365e-01, -2.400758277161838e+00,
+         -2.549732539343734e+00, 4.374664141464968e+00, 2.938163982698783e+00]
+    d = [7.784695709041462e-03, 3.224671290700398e-01, 2.445134137142996e+00,
+         3.754408661907416e+00]
+    plow, phigh = 0.02425, 1.0 - 0.02425
+    if p < plow:
+        q = math.sqrt(-2.0 * math.log(p))
+        return (((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5]) / ((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1.0)
+    if p <= phigh:
+        q = p - 0.5
+        r = q * q
+        return (((((a[0]*r+a[1])*r+a[2])*r+a[3])*r+a[4])*r+a[5])*q / (((((b[0]*r+b[1])*r+b[2])*r+b[3])*r+b[4])*r+1.0)
+    q = math.sqrt(-2.0 * math.log(1.0 - p))
+    return -(((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5]) / ((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1.0)
+
+
+def _binom_pmf(k: int, n: int, p: float) -> float:
+    if k < 0 or k > n:
+        return 0.0
+    return math.comb(n, k) * (p ** k) * ((1.0 - p) ** (n - k))
+
+
+def _poisson_pmf(k: int, lam: float) -> float:
+    if k < 0:
+        return 0.0
+    return math.exp(-lam) * (lam ** k) / math.factorial(k)
+
+
+def _is_prime(n: int) -> bool:
+    if n < 2:
+        return False
+    if n in (2, 3):
+        return True
+    if n % 2 == 0 or n % 3 == 0:
+        return False
+    i = 5
+    while i * i <= n:
+        if n % i == 0 or n % (i + 2) == 0:
+            return False
+        i += 6
+    return True
+
+
+def _mat_inv(m):
+    if HAS_SYMPY:
+        return sp.Matrix(m).inv().tolist()
+    n = len(m)
+    aug = [list(map(float, m[i])) + [1.0 if i == j else 0.0 for j in range(n)] for i in range(n)]
+    for col in range(n):
+        piv = max(range(col, n), key=lambda r: abs(aug[r][col]))
+        if abs(aug[piv][col]) < 1e-12:
+            raise ValueError("Matrix is singular.")
+        aug[col], aug[piv] = aug[piv], aug[col]
+        div = aug[col][col]
+        aug[col] = [v / div for v in aug[col]]
+        for r in range(n):
+            if r != col:
+                factor = aug[r][col]
+                aug[r] = [aug[r][c] - factor * aug[col][c] for c in range(2 * n)]
+    return [row[n:] for row in aug]
+
+
+# ==============================================================================
+# CASIO EXECUTION ENGINE
+# ==============================================================================
 
 class ReturnSignal(Exception):
     def __init__(self, value=None):
@@ -1084,14 +1184,27 @@ class StopSignal(Exception):
 
 
 def format_casio_val(val) -> str:
+    if isinstance(val, bool):
+        return "TRUE" if val else "FALSE"
     if HAS_SYMPY and isinstance(val, sp.Basic):
         return str(val).replace("**", "^")
+    if isinstance(val, complex):
+        r = int(round(val.real)) if abs(val.real - round(val.real)) < 1e-9 else round(val.real, 8)
+        im = int(round(val.imag)) if abs(val.imag - round(val.imag)) < 1e-9 else round(val.imag, 8)
+        if im == 0:
+            return str(r)
+        sign = "+" if im >= 0 else "-"
+        return f"{r}{sign}{abs(im)}i"
     if isinstance(val, list):
         if val and isinstance(val[0], list):
             return "[" + " ".join("[" + ", ".join(format_casio_val(c) for c in row) + "]" for row in val) + "]"
         return "{" + ", ".join(format_casio_val(x) for x in val) + "}"
-    if isinstance(val, float) and abs(val - round(val)) < 1e-9:
-        return str(int(round(val)))
+    if isinstance(val, float):
+        if math.isinf(val):
+            return "∞" if val > 0 else "-∞"
+        if abs(val - round(val)) < 1e-9:
+            return str(int(round(val)))
+        return f"{val:.10g}"
     return str(val)
 
 
@@ -1121,13 +1234,14 @@ class CasioRunner:
         self.mprint_rows = []
         self.globals = {}
         self.call_depth = 0
+        self._tmp_idx = 0
 
     def get_type(self, val) -> str:
         if HAS_SYMPY and isinstance(val, sp.Basic) and not isinstance(val, (sp.Integer, sp.Float, sp.Rational)):
             return "EXPR"
         if isinstance(val, str):
             return "STR"
-        if isinstance(val, (int, float, bool)):
+        if isinstance(val, (int, float, bool, complex)):
             return "NUM"
         if isinstance(val, list):
             return "MAT" if (val and isinstance(val[0], list)) else "LIST"
@@ -1141,9 +1255,7 @@ class CasioRunner:
             return float(raw) if "." in raw else int(raw)
         if mode == "VAR":
             clean = re.sub(r"\s+", "", raw)
-            if not clean:
-                return sp.Symbol("x") if HAS_SYMPY else "x"
-            return sp.Symbol(clean) if HAS_SYMPY else clean
+            return (sp.Symbol(clean or "x") if HAS_SYMPY else (clean or "x"))
         if mode == "EXPR":
             return self._to_sympy_expr(raw) if HAS_SYMPY else raw
         if len(raw) >= 2 and raw[0] == '"' and raw[-1] == '"':
@@ -1167,7 +1279,7 @@ class CasioRunner:
         return raw
 
     def _to_sympy_expr(self, s: str):
-        s_clean = s.replace("×", "*").replace("÷", "/").replace("−", "-").replace("√(", "sqrt(").replace("𝜋", "pi").replace("ℯ", "E")
+        s_clean = s.replace("×", "*").replace("÷", "/").replace("−", "-").replace("√(", "sqrt(").replace("𝜋", "pi").replace("ℯ", "E").replace("∞", "oo")
         return parse_expr(s_clean, transformations=SYMPY_TRANSFORMS)
 
     def _preprocess_expr(self, expr: str, is_condition: bool = False) -> str:
@@ -1199,6 +1311,10 @@ class CasioRunner:
                 out.append("pi")
             elif ch == "ℯ":
                 out.append("E")
+            elif ch == "∞":
+                out.append("oo" if HAS_SYMPY else "inf")
+            elif ch == "𝒊":
+                out.append("I" if HAS_SYMPY else "1j")
             elif ch == "=" and is_condition:
                 prev = expr[i - 1] if i > 0 else ""
                 nxt = expr[i + 1] if i + 1 < n else ""
@@ -1220,74 +1336,187 @@ class CasioRunner:
             res = "".join(parts)
         return res
 
-    def _replace_integrals(self, expr: str, env: dict) -> str:
-        counter = 0
-        while "∫(" in expr:
-            idx = expr.find("∫(")
-            depth, in_str, end = 0, False, -1
-            for j in range(idx + 1, len(expr)):
-                ch = expr[j]
-                if ch == '"':
-                    in_str = not in_str
-                elif not in_str:
-                    if ch == "(":
-                        depth += 1
-                    elif ch == ")":
-                        depth -= 1
-                        if depth == 0:
-                            end = j
-                            break
-            if end == -1:
-                raise ValueError("Unclosed ∫(...) expression.")
-            args = split_top_level(expr[idx + 2:end], ",")
-            if len(args) not in (2, 4):
-                raise ValueError(f"∫(...) requires 2 or 4 arguments, got {len(args)}.")
+    def _find_call_span(self, expr: str, fn_prefix: str):
+        """Find first occurrence of fn_prefix(...) outside quotes and return (start, open_paren, end_paren)."""
+        in_str = False
+        i = 0
+        plen = len(fn_prefix)
+        while i <= len(expr) - plen:
+            if expr[i] == '"':
+                in_str = not in_str
+                i += 1
+                continue
+            if not in_str and expr[i:i + plen] == fn_prefix:
+                # Ensure word boundary before alphanumeric function names
+                if fn_prefix[0].isalpha() and i > 0 and (expr[i - 1].isalnum() or expr[i - 1] == "_"):
+                    i += 1
+                    continue
+                depth = 0
+                j = i + plen - 1
+                s2 = False
+                while j < len(expr):
+                    c = expr[j]
+                    if c == '"':
+                        s2 = not s2
+                    elif not s2:
+                        if c == "(":
+                            depth += 1
+                        elif c == ")":
+                            depth -= 1
+                            if depth == 0:
+                                return i, i + plen - 1, j
+                    j += 1
+                raise ValueError(f"Unclosed '{fn_prefix})' expression.")
+            i += 1
+        return None
 
-            body_s, var_s = args[0].strip(), args[1].strip()
-            body_val = env.get(body_s, self.globals.get(body_s))
+    def _store_tmp(self, env: dict, val) -> str:
+        name = f"__casio_tmp_{self._tmp_idx}"
+        self._tmp_idx += 1
+        env[name] = val
+        return name
 
-            if len(args) == 2:
-                if not HAS_SYMPY:
-                    raise RuntimeError("Indefinite integral ∫(expr, x) requires SymPy (`pip install sympy`).")
-                sym_var = sp.Symbol(var_s)
-                sym_body = body_val if isinstance(body_val, sp.Basic) else self._to_sympy_expr(body_s)
-                res_val = sp.integrate(sym_body, sym_var)
-            else:
-                low_v = self.eval_expr(args[2], env)
-                high_v = self.eval_expr(args[3], env)
-                if HAS_SYMPY and (isinstance(body_val, sp.Basic) or isinstance(low_v, sp.Basic) or isinstance(high_v, sp.Basic)):
-                    sym_var = sp.Symbol(var_s)
-                    sym_body = body_val if isinstance(body_val, sp.Basic) else self._to_sympy_expr(body_s)
-                    res_val = sp.integrate(sym_body, (sym_var, low_v, high_v))
-                else:
-                    lv, hv = float(low_v), float(high_v)
-                    N = 200
-                    h = (hv - lv) / N
-                    if h == 0:
-                        res_val = 0
+    def _rewrite_special_calls(self, expr: str, env: dict) -> str:
+        """Handle Casio lazy/equation/dummy-variable syntax: ∫, piecewise, seq, Σ, Π, solve, cSolve, judge, impDiff."""
+        specials = ["∫(", "piecewise(", "seq(", "Σ(", "Π(", "solve(", "cSolve(", "judge(", "impDiff("]
+        changed = True
+        while changed:
+            changed = False
+            for sp_fn in specials:
+                span = self._find_call_span(expr, sp_fn)
+                if not span:
+                    continue
+                changed = True
+                start, op_idx, end_idx = span
+                args = split_top_level(expr[op_idx + 1:end_idx], ",")
+
+                if sp_fn == "∫(":
+                    if len(args) not in (2, 4):
+                        raise ValueError(f"∫(...) requires 2 or 4 arguments, got {len(args)}.")
+                    body_s, var_s = args[0].strip(), args[1].strip()
+                    body_val = env.get(body_s, self.globals.get(body_s))
+                    if len(args) == 2:
+                        if not HAS_SYMPY:
+                            raise RuntimeError("Indefinite integral requires SymPy (`pip install sympy`).")
+                        res_val = sp.integrate(body_val if isinstance(body_val, sp.Basic) else self._to_sympy_expr(body_s), sp.Symbol(var_s))
                     else:
-                        def f_eval(xv):
-                            le = dict(env)
-                            le[var_s] = xv
-                            return float(self.eval_expr(body_s, le))
-                        tot = f_eval(lv) + f_eval(hv) + sum((4.0 if k % 2 else 2.0) * f_eval(lv + k * h) for k in range(1, N))
-                        res_val = tot * h / 3.0
-                        if abs(res_val - round(res_val)) < 1e-9:
-                            res_val = int(round(res_val))
+                        low_v, high_v = self.eval_expr(args[2], env), self.eval_expr(args[3], env)
+                        if HAS_SYMPY and (isinstance(body_val, sp.Basic) or isinstance(low_v, sp.Basic) or isinstance(high_v, sp.Basic)):
+                            res_val = sp.integrate(body_val if isinstance(body_val, sp.Basic) else self._to_sympy_expr(body_s), (sp.Symbol(var_s), low_v, high_v))
+                        else:
+                            lv, hv = float(low_v), float(high_v)
+                            N = 200
+                            h = (hv - lv) / N
+                            if h == 0:
+                                res_val = 0
+                            else:
+                                def f_eval(xv):
+                                    le = dict(env)
+                                    le[var_s] = xv
+                                    return float(self.eval_expr(body_s, le))
+                                tot = f_eval(lv) + f_eval(hv) + sum((4.0 if k % 2 else 2.0) * f_eval(lv + k * h) for k in range(1, N))
+                                res_val = tot * h / 3.0
+                                if abs(res_val - round(res_val)) < 1e-9:
+                                    res_val = int(round(res_val))
+                    holder = self._store_tmp(env, res_val)
 
-            holder = f"__int_res_{counter}"
-            counter += 1
-            env[holder] = res_val
-            expr = expr[:idx] + holder + expr[end + 1:]
+                elif sp_fn == "piecewise(":
+                    # piecewise(c1, v1 [, c2, v2, ...], default) OR piecewise(c1, v1, v_false)
+                    if len(args) < 2:
+                        raise ValueError("piecewise() requires at least 2 arguments.")
+                    res_val = None
+                    # Try runtime evaluation of pairs (cond, val)
+                    idx_a = 0
+                    matched = False
+                    symbolic_pairs = []
+                    use_symbolic = False
+                    while idx_a + 1 < len(args):
+                        cond_s, val_s = args[idx_a], args[idx_a + 1]
+                        try:
+                            cond_res = self.eval_expr(cond_s, env, is_condition=True)
+                            if HAS_SYMPY and isinstance(cond_res, sp.Basic) and not isinstance(cond_res, (sp.logic.boolalg.BooleanTrue, sp.logic.boolalg.BooleanFalse)):
+                                use_symbolic = True
+                                symbolic_pairs.append((self.eval_expr(val_s, env), cond_res))
+                            elif bool(cond_res):
+                                res_val = self.eval_expr(val_s, env)
+                                matched = True
+                                break
+                        except Exception:
+                            if HAS_SYMPY:
+                                use_symbolic = True
+                                symbolic_pairs.append((self.eval_expr(val_s, env), self._to_sympy_expr(cond_s)))
+                            else:
+                                raise
+                        idx_a += 2
+
+                    if use_symbolic and HAS_SYMPY:
+                        if idx_a < len(args):
+                            symbolic_pairs.append((self.eval_expr(args[idx_a], env), True))
+                        res_val = sp.Piecewise(*symbolic_pairs)
+                    elif not matched:
+                        res_val = self.eval_expr(args[idx_a], env) if idx_a < len(args) else 0
+                    holder = self._store_tmp(env, res_val)
+
+                elif sp_fn in ("seq(", "Σ(", "Π("):
+                    if len(args) not in (4, 5):
+                        raise ValueError(f"{sp_fn}) requires 4 or 5 arguments.")
+                    body_s, var_s = args[0], args[1].strip()
+                    st_v = self.eval_expr(args[2], env)
+                    en_v = self.eval_expr(args[3], env)
+                    step_v = self.eval_expr(args[4], env) if len(args) == 5 else 1
+                    vals = []
+                    cur = st_v
+                    guard = 0
+                    while (cur <= en_v) if step_v >= 0 else (cur >= en_v):
+                        guard += 1
+                        if guard > 5000:
+                            raise RuntimeError("seq/Σ/Π exceeded 5000 iterations.")
+                        le = dict(env)
+                        le[var_s] = cur
+                        vals.append(self.eval_expr(body_s, le))
+                        cur = cur + step_v
+                    if sp_fn == "seq(":
+                        res_val = vals
+                    elif sp_fn == "Σ(":
+                        res_val = sum(vals)
+                    else:
+                        res_val = math.prod(vals)
+                    holder = self._store_tmp(env, res_val)
+
+                elif sp_fn in ("solve(", "cSolve(", "impDiff("):
+                    if not HAS_SYMPY:
+                        raise RuntimeError(f"{sp_fn}) requires SymPy (`pip install sympy`).")
+                    eq_s = args[0]
+                    if "=" in eq_s and "==" not in eq_s and "<=" not in eq_s and ">=" not in eq_s and "!=" not in eq_s:
+                        lhs_s, rhs_s = split_top_level(eq_s, "=")[0:2]
+                        eq_expr = self.eval_expr(lhs_s, env) - self.eval_expr(rhs_s, env)
+                    else:
+                        eq_expr = self.eval_expr(eq_s, env)
+
+                    if sp_fn == "impDiff(":
+                        vx, vy = sp.Symbol(args[1].strip()), sp.Symbol(args[2].strip())
+                        res_val = sp.simplify(-sp.diff(eq_expr, vx) / sp.diff(eq_expr, vy))
+                    else:
+                        var_s = sp.Symbol(args[1].strip()) if len(args) >= 2 else sp.Symbol("x")
+                        sols = sp.solve(eq_expr, var_s)
+                        if sp_fn == "solve(":
+                            sols = [s for s in sols if s.is_real is not False]
+                        res_val = sols[0] if len(sols) == 1 else (sols if sols else "No Solution")
+                    holder = self._store_tmp(env, res_val)
+
+                elif sp_fn == "judge(":
+                    cond_val = bool(self.eval_expr(args[0], env, is_condition=True))
+                    holder = self._store_tmp(env, cond_val)
+
+                expr = expr[:start] + holder + expr[end_idx + 1:]
+                break
         return expr
 
     def _resolve_var_holder(self, tok: str, scope: dict):
-        """Resolve either a plain var name or Casio trick `lim(y, y, var)` to its symbol."""
         tok = tok.strip()
         m_lim = re.match(r"^lim\s*\(\s*([^,]+)\s*,\s*\1\s*,\s*(.+?)\s*\)$", tok)
         if m_lim:
-            inner_var = m_lim.group(2).strip()
-            val = self.eval_expr(inner_var, scope)
+            val = self.eval_expr(m_lim.group(2).strip(), scope)
             return val if (HAS_SYMPY and isinstance(val, sp.Symbol)) else (sp.Symbol(str(val)) if HAS_SYMPY else str(val))
         return sp.Symbol(tok) if HAS_SYMPY else tok
 
@@ -1300,12 +1529,9 @@ class CasioRunner:
                 if "=" in assign:
                     k_str, v_str = split_top_level(assign, "=")[0:2]
                     old_sym = self._resolve_var_holder(k_str, scope)
-                    v_str_clean = v_str.strip()
-                    m_lim_rhs = re.match(r"^lim\s*\(\s*([^,]+)\s*,\s*\1\s*,\s*(.+?)\s*\)$", v_str_clean)
-                    if m_lim_rhs:
-                        new_val = self._resolve_var_holder(v_str_clean, scope)
-                    else:
-                        new_val = self.eval_expr(v_str_clean, scope)
+                    v_clean = v_str.strip()
+                    m_lim = re.match(r"^lim\s*\(\s*([^,]+)\s*,\s*\1\s*,\s*(.+?)\s*\)$", v_clean)
+                    new_val = self._resolve_var_holder(v_clean, scope) if m_lim else self.eval_expr(v_clean, scope)
                     subs_pairs.append((old_sym, new_val))
 
         if HAS_SYMPY and (isinstance(base_val, sp.Basic) or isinstance(base_val, list)):
@@ -1345,12 +1571,11 @@ class CasioRunner:
                 return [[x] for x in mat]
             return [[mat[r][c] for r in range(len(mat))] for c in range(len(mat[0]))]
 
-        def fn_fill(val, r, c=None):
-            return [val] * int(r) if c is None else [[val] * int(c) for _ in range(int(r))]
-
-        def fn_ident(n):
-            n = int(n)
-            return [[1 if i == j else 0 for j in range(n)] for i in range(n)]
+        def fn_subMat(mat, r1, c1, r2=None, c2=None):
+            r1i, c1i = int(r1) - 1, int(c1) - 1
+            r2i = int(r2) if r2 is not None else len(mat)
+            c2i = int(c2) if c2 is not None else len(mat[0])
+            return [row[c1i:c2i] for row in mat[r1i:r2i]]
 
         def fn_mprint(*cols):
             if self.mprint_rows and len(cols) != len(self.mprint_rows[0]):
@@ -1358,32 +1583,186 @@ class CasioRunner:
             self.mprint_rows.append(list(cols))
             return list(cols)
 
+        def fn_normPDf(x, sigma=1.0, mu=0.0):
+            s, m = float(sigma), float(mu)
+            return (1.0 / (s * math.sqrt(2.0 * math.pi))) * math.exp(-0.5 * ((float(x) - m) / s) ** 2)
+
+        def fn_normCDf(low, up, sigma=1.0, mu=0.0):
+            s, m = float(sigma), float(mu)
+            lv = float("-inf") if str(low) in ("-oo", "-inf") else float(low)
+            hv = float("inf") if str(up) in ("oo", "inf") else float(up)
+            z1 = float("-inf") if math.isinf(lv) and lv < 0 else (lv - m) / s
+            z2 = float("inf") if math.isinf(hv) and hv > 0 else (hv - m) / s
+            return _norm_cdf_std(z2) - _norm_cdf_std(z1)
+
+        def fn_invNormCDf(*args):
+            # invNormCDf(area) | invNormCDf(area, sigma, mu) | invNormCDf(tail, area, sigma, mu)
+            tail, sigma, mu = "L", 1.0, 0.0
+            if len(args) == 1:
+                area = float(args[0])
+            elif len(args) == 2:
+                if isinstance(args[0], str) or args[0] in (-1, 0, 1):
+                    tail, area = str(args[0]).upper(), float(args[1])
+                else:
+                    area, sigma = float(args[0]), float(args[1])
+            elif len(args) == 3:
+                if isinstance(args[0], str):
+                    tail, area, sigma = args[0].upper(), float(args[1]), float(args[2])
+                else:
+                    area, sigma, mu = float(args[0]), float(args[1]), float(args[2])
+            else:
+                tail, area, sigma, mu = str(args[0]).upper(), float(args[1]), float(args[2]), float(args[3])
+
+            if tail in ("R", "1"):
+                z = _inv_norm_std(1.0 - area)
+            elif tail in ("C", "0"):
+                z = _inv_norm_std(0.5 + area / 2.0)
+            else:
+                z = _inv_norm_std(area)
+            return mu + sigma * z
+
+        def fn_binomPDf(x, n, p):
+            if isinstance(x, list):
+                return [_binom_pmf(int(k), int(n), float(p)) for k in x]
+            return _binom_pmf(int(x), int(n), float(p))
+
+        def fn_binomCDf(*args):
+            if len(args) == 3:
+                low, up, n, p = 0, int(args[0]), int(args[1]), float(args[2])
+            else:
+                low, up, n, p = int(args[0]), int(args[1]), int(args[2]), float(args[3])
+            return sum(_binom_pmf(k, n, p) for k in range(max(0, low), min(n, up) + 1))
+
+        def fn_poissonPDf(x, lam):
+            return _poisson_pmf(int(x), float(lam))
+
+        def fn_poissonCDf(low, up, lam):
+            return sum(_poisson_pmf(k, float(lam)) for k in range(max(0, int(low)), int(up) + 1))
+
+        def fn_geoPDf(x, p):
+            k, pr = int(x), float(p)
+            return pr * ((1.0 - pr) ** (k - 1)) if k >= 1 else 0.0
+
+        def fn_geoCDf(low, up, p):
+            pr = float(p)
+            return sum(pr * ((1.0 - pr) ** (k - 1)) for k in range(max(1, int(low)), int(up) + 1))
+
+        def fn_stdDev(lst):
+            n = len(lst)
+            m = sum(lst) / n
+            return math.sqrt(sum((x - m) ** 2 for x in lst) / (n - 1))
+
+        def fn_variance(lst):
+            n = len(lst)
+            m = sum(lst) / n
+            return sum((x - m) ** 2 for x in lst) / (n - 1)
+
+        def fn_dotP(v1, v2):
+            a = [c for r in v1 for c in (r if isinstance(r, list) else [r])]
+            b = [c for r in v2 for c in (r if isinstance(r, list) else [r])]
+            return sum(x * y for x, y in zip(a, b))
+
+        def fn_crossP(v1, v2):
+            a = [c for r in v1 for c in (r if isinstance(r, list) else [r])]
+            b = [c for r in v2 for c in (r if isinstance(r, list) else [r])]
+            return [a[1]*b[2] - a[2]*b[1], a[2]*b[0] - a[0]*b[2], a[0]*b[1] - a[1]*b[0]]
+
+        def fn_norm(v):
+            a = [c for r in v for c in (r if isinstance(r, list) else [r])]
+            return math.sqrt(sum(x ** 2 for x in a))
+
+        def fn_unitV(v):
+            a = [c for r in v for c in (r if isinstance(r, list) else [r])]
+            mag = math.sqrt(sum(x ** 2 for x in a))
+            return [x / mag for x in a]
+
+        def fn_angle(v1, v2):
+            return math.acos(max(-1.0, min(1.0, fn_dotP(v1, v2) / (fn_norm(v1) * fn_norm(v2)))))
+
         ns = {
             "__builtins__": {},
+            "TRUE": True, "FALSE": False, "inf": float("inf"),
             "pi": sp.pi if HAS_SYMPY else math.pi, "E": sp.E if HAS_SYMPY else math.e, "e": sp.E if HAS_SYMPY else math.e,
+            "I": sp.I if HAS_SYMPY else 1j, "oo": sp.oo if HAS_SYMPY else float("inf"),
             "sin": sp.sin if HAS_SYMPY else math.sin, "cos": sp.cos if HAS_SYMPY else math.cos, "tan": sp.tan if HAS_SYMPY else math.tan,
             "asin": sp.asin if HAS_SYMPY else math.asin, "acos": sp.acos if HAS_SYMPY else math.acos, "atan": sp.atan if HAS_SYMPY else math.atan,
+            "sinh": sp.sinh if HAS_SYMPY else math.sinh, "cosh": sp.cosh if HAS_SYMPY else math.cosh, "tanh": sp.tanh if HAS_SYMPY else math.tanh,
+            "asinh": sp.asinh if HAS_SYMPY else math.asinh, "acosh": sp.acosh if HAS_SYMPY else math.acosh, "atanh": sp.atanh if HAS_SYMPY else math.atanh,
+            "cot": (lambda x: 1.0 / math.tan(x)) if not HAS_SYMPY else sp.cot,
+            "sec": (lambda x: 1.0 / math.cos(x)) if not HAS_SYMPY else sp.sec,
+            "csc": (lambda x: 1.0 / math.sin(x)) if not HAS_SYMPY else sp.csc,
             "ln": sp.log if HAS_SYMPY else math.log,
             "log": (lambda b, x=None: sp.log(x, b) if (HAS_SYMPY and x is not None) else (math.log10(b) if x is None else math.log(x, b))),
-            "exp": sp.exp if HAS_SYMPY else math.exp, "abs": abs, "int": int, "frac": lambda x: x - int(x),
-            "round": round, "floor": math.floor, "ceil": math.ceil,
+            "exp": sp.exp if HAS_SYMPY else math.exp, "abs": abs, "int": int, "intg": math.floor,
+            "frac": lambda x: x - int(x), "round": round, "floor": math.floor, "ceil": math.ceil,
+            "signum": lambda x: (1 if x > 0 else (-1 if x < 0 else 0)),
             "sqrt": sp.sqrt if HAS_SYMPY else math.sqrt, "min": min, "max": max,
             "dim": lambda x: [len(x), len(x[0])] if (isinstance(x, list) and x and isinstance(x[0], list)) else len(x),
+            "rowDim": len, "colDim": lambda m: len(m[0]) if m else 0,
             "sum": sum, "prod": math.prod, "mean": lambda l: sum(l) / len(l),
-            "median": lambda l: sorted(l)[len(l) // 2], "sortA": sorted, "sortD": lambda l: sorted(l, reverse=True),
+            "median": lambda l: sorted(l)[len(l) // 2], "stdDev": fn_stdDev, "variance": fn_variance,
+            "sortA": sorted, "sortD": lambda l: sorted(l, reverse=True),
             "mod": lambda a, b: a % b, "gcd": math.gcd, "lcm": math.lcm, "nCr": math.comb, "nPr": math.perm,
+            "isPrime": lambda n: _is_prime(int(n)),
+            "rand": lambda a=None, b=None: random.random() if a is None else random.randint(int(a), int(b)),
+            "randList": lambda n, a=1, b=10: [random.randint(int(a), int(b)) for _ in range(int(n))],
             "listToMat": fn_listToMat, "matToList": fn_matToList, "augment": fn_augment, "trn": fn_trn,
-            "fill": fn_fill, "ident": fn_ident, "mprint": fn_mprint,
+            "subMat": fn_subMat, "inv": _mat_inv,
+            "fill": lambda val, r, c=None: [val] * int(r) if c is None else [[val] * int(c) for _ in range(int(r))],
+            "ident": lambda n: [[1 if i == j else 0 for j in range(int(n))] for i in range(int(n))],
+            "dotP": fn_dotP, "crossP": fn_crossP, "norm": fn_norm, "unitV": fn_unitV, "angle": fn_angle,
+            "mprint": fn_mprint,
+            "normPDf": fn_normPDf, "normCDf": fn_normCDf, "invNormCDf": fn_invNormCDf,
+            "binomPDf": fn_binomPDf, "binomialPDf": fn_binomPDf,
+            "binomCDf": fn_binomCDf, "binomialCDf": fn_binomCDf,
+            "poissonPDf": fn_poissonPDf, "poissonCDf": fn_poissonCDf,
+            "geoPDf": fn_geoPDf, "geoCDf": fn_geoCDf,
+            "re": lambda z: sp.re(z) if (HAS_SYMPY and isinstance(z, sp.Basic)) else complex(z).real,
+            "im": lambda z: sp.im(z) if (HAS_SYMPY and isinstance(z, sp.Basic)) else complex(z).imag,
+            "arg": lambda z: sp.arg(z) if (HAS_SYMPY and isinstance(z, sp.Basic)) else cmath.phase(z),
+            "conjg": lambda z: sp.conjugate(z) if (HAS_SYMPY and isinstance(z, sp.Basic)) else complex(z).conjugate(),
             "strToExp": lambda s: self._to_sympy_expr(s) if HAS_SYMPY else s,
             "approx": lambda x: float(x.evalf()) if (HAS_SYMPY and isinstance(x, sp.Basic)) else float(x),
         }
         if HAS_SYMPY:
+            def fn_tanLine(ex, v, x0):
+                y0 = ex.subs(v, x0)
+                m = sp.diff(ex, v).subs(v, x0)
+                return sp.simplify(y0 + m * (v - x0))
+
+            def fn_normal(ex, v, x0):
+                y0 = ex.subs(v, x0)
+                m = sp.diff(ex, v).subs(v, x0)
+                return sp.simplify(y0 - (1 / m) * (v - x0))
+
+            def fn_fMin(ex, v, a=None, b=None):
+                pts = [c for c in sp.solve(sp.diff(ex, v), v) if c.is_real is not False]
+                if a is not None and b is not None:
+                    pts = [p for p in pts if a <= p <= b] + [a, b]
+                return min(ex.subs(v, p) for p in pts) if pts else ex
+
+            def fn_fMax(ex, v, a=None, b=None):
+                pts = [c for c in sp.solve(sp.diff(ex, v), v) if c.is_real is not False]
+                if a is not None and b is not None:
+                    pts = [p for p in pts if a <= p <= b] + [a, b]
+                return max(ex.subs(v, p) for p in pts) if pts else ex
+
             ns.update({
-                "solve": lambda eq, v: sp.solve(eq, v), "cSolve": lambda eq, v: sp.solve(eq, v),
                 "diff": lambda ex, v, n=1: sp.diff(ex, v, n),
-                "lim": lambda ex, v, pt: pt if ex == v else sp.limit(ex, v, pt),
-                "simplify": sp.simplify, "expand": sp.expand, "factor": sp.factor, "propFrac": sp.apart,
-                "det": lambda m: sp.Matrix(m).det(), "rref": lambda m: sp.Matrix(m).rref()[0].tolist(),
+                "lim": lambda ex, v, pt, d="+": pt if ex == v else sp.limit(ex, v, pt),
+                "simplify": sp.simplify, "expand": sp.expand, "factor": sp.factor,
+                "propFrac": sp.apart, "combine": sp.together,
+                "tExpand": sp.expand_trig, "tCollect": sp.trigsimp,
+                "exchange": lambda ex, old, new: ex.subs(old, new) if isinstance(ex, sp.Basic) else ex,
+                "tanLine": fn_tanLine, "normal": fn_normal,
+                "arcLen": lambda ex, v, a, b: sp.integrate(sp.sqrt(1 + sp.diff(ex, v) ** 2), (v, a, b)),
+                "taylor": lambda ex, v, order, pt=0: sp.series(ex, v, pt, int(order) + 1).removeO(),
+                "fMin": fn_fMin, "fMax": fn_fMax,
+                "det": lambda m: sp.Matrix(m).det(),
+                "rref": lambda m: sp.Matrix(m).rref()[0].tolist(),
+                "ref": lambda m: sp.Matrix(m).echelon_form().tolist(),
+                "eigVl": lambda m: list(sp.Matrix(m).eigenvals().keys()),
+                "dSolve": lambda ode, x, y: sp.dsolve(ode, y),
             })
         return ns
 
@@ -1415,8 +1794,7 @@ class CasioRunner:
             return self._eval_given_operator(expr, scope)
 
         local_eval_scope = dict(scope)
-        if "∫(" in expr:
-            expr = self._replace_integrals(expr, local_eval_scope)
+        expr = self._rewrite_special_calls(expr, local_eval_scope)
 
         py_expr = self._preprocess_expr(expr, is_condition=is_condition)
         eval_ns = self._builtin_namespace()
@@ -1500,7 +1878,6 @@ class CasioRunner:
         for k, v in scope.items():
             self.globals[k] = v
 
-        # Top-level VAR swap if VAR-type input is present and manual lim(y,y, not already used
         var_names = [k for k, t in self.input_types.items() if t == "VAR"]
         active_var_sym = None
         if self.call_depth == 0 and var_names and "lim(y,y," not in code and HAS_SYMPY:
@@ -2050,4 +2427,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-```
