@@ -1,0 +1,1 @@
+solve(((a)/(sin(b)))=((c)/(sin(d))),x)

@@ -1,0 +1,24 @@
+Local 𝒂,𝒃,𝒑,𝒕,𝒎,𝒄,𝒅,i
+
+
+{}⇒𝒑
+
+{}⇒𝒕
+
+0⇒i
+
+While i≤𝒂
+
+augment(𝒑,{Bipdf(i,𝒂,𝒃)})⇒𝒑
+
+augment(𝒕,{i})⇒𝒕
+
+i+1⇒i
+
+WhileEnd
+
+trn(listToMat(𝒕,𝒑))⇒𝒎
+
+Return 𝒎
+
+

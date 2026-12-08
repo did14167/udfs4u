@@ -1,0 +1,28 @@
+Local var1,var2,dom,stb,stc,stfor,mat,i,sta,std,c1,v,y
+
+var1|lim(y,y,v)=x⇒var1
+var2|lim(y,y,v)=x⇒var2
+dom|lim(y,y,v)=x⇒dom
+
+solve(var1=var2|dom,x)⇒sta
+
+ExpToStr sta,std
+StrSrc std,"x",c1
+
+If c1=0
+Then
+
+Return std
+
+Else
+getright(sta)⇒sta
+dim(sta)⇒stfor
+
+[[v],[fo(v)]]⇒mat
+For 1⇒i To stfor
+sum(sublist(sta,i,i))⇒stb
+var1|𝒙=stb⇒stc
+augment(mat,[[stb],[stc]])⇒mat
+Next
+Return trn(mat)
+IfEnd

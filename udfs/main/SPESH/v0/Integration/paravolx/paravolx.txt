@@ -1,0 +1,3 @@
+Local x,y,l,u
+
+Return 𝜋×∫(y^2×diff(x,𝒕),𝒕,l,u)

@@ -1,0 +1,6 @@
+SetComplex
+Local znum,sta,rad
+simplify(cExpand(znum))
+arg(znum)⇒sta
+abs(znum)⇒rad
+Return listToMat({r,θ},{rad,sta})

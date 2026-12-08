@@ -1,0 +1,12 @@
+Local func,deg,sfunc
+
+-1⇒deg
+ExpToStr func,sfunc
+
+While sfunc≠"0"
+diff(func,𝒙)⇒func
+ExpToStr func,sfunc
+deg+1⇒deg
+WhileEnd
+
+Return deg

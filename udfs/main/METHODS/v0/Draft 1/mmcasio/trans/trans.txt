@@ -1,0 +1,79 @@
+subList(fgh,1,1)⇒a1
+subList(fgh,2,2)⇒b1
+
+ExpToStr a1,vw
+StrLen vw,len
+StrRight vw,(len-1),w
+StrLeft w,(len-2),vw
+strToExp(vw)⇒vw
+
+vw⇒a1
+
+ExpToStr b1,vw
+StrLen vw,len
+StrRight vw,(len-1),w
+StrLeft w,(len-2),vw
+strToExp(vw)⇒vw
+
+vw⇒b1
+
+GetType c1,rm
+
+If rm="LIST"
+ Then
+
+ sum(subList(c1,1,1))⇒xj1
+ sum(subList(c1,2,2))⇒yj1
+
+ a1|{𝒙=xj1,𝒚=yj1}⇒xx1
+ b1|{𝒙=xj1,𝒚=yj1}⇒yy1
+
+ {getRight(xx1),getRight(yy1)}⇒p1
+
+Else
+
+ inttran(a1,b1)
+
+ If det(linemat)=0
+  Then
+
+  "Error: contact support@udfs4u.com"⇒p1
+
+ Else
+
+  matToList(trn(linemat^-1([[X′],[Y′]]-transmat)),1)⇒foo
+
+  matToList(trn(linemat^-1([[X′],[Y′]]-transmat)),2)⇒noo
+
+  ExpToStr foo,vw
+StrLen vw,len
+StrRight vw,(len-1),w
+StrLeft w,(len-2),vw
+strToExp(vw)⇒vw
+
+  vw⇒foo
+
+  ExpToStr noo,vw
+StrLen vw,len
+StrRight vw,(len-1),w
+StrLeft w,(len-2),vw
+strToExp(vw)⇒vw
+  vw⇒noo
+
+  c1|{𝒙=foo,𝒚=noo}⇒mn
+  mn|{X′=𝒙,Y′=𝒚}⇒mn
+
+  mn⇒p1
+
+ IfEnd
+IfEnd
+
+If rm≠"LIST" 
+then
+solve(p1,y)⇒p1
+IfEnd
+
+Return p1
+
+DelVar s1,s2,t1,t2,a1,b1,m1,n1,xj1,yj1,xx1,yy1,c1,rm,fgh,vw,foo,len,mn,noo,p1,w
+

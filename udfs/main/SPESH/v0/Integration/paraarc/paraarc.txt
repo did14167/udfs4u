@@ -1,0 +1,3 @@
+Local x,y,l,u
+
+Return ∫(√(diff(x,𝒕)^2+diff(y,𝒕)^2),𝒕,l,u)

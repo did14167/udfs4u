@@ -1,0 +1,7 @@
+Local p,q,r,mat
+
+diff(p,𝒕)⇒q
+diff(q,𝒕)⇒r
+
+listToMat({Posit,Veloc,Accel},{p,q,r})⇒mat
+Return mat

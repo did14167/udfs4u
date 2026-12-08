@@ -1,0 +1,25 @@
+Local dp,nb,na,vr,s,t1,t2,aa1,bb1
+
+tomat(aa1)⇒aa1
+tomat(bb1)⇒bb1
+
+dotp(aa1,bb1)⇒dp
+
+norm(bb1)⇒nb
+norm(aa1)⇒na
+
+(dp/(na×nb))⇒s
+
+cos⁻¹(s)⇒t1
+𝜋ʳ-t1⇒t2
+
+If s>0 
+then
+
+Return [[a∙b,dp],[abs(b),nb],[abs(a),na],[cosine(θ),s],[θac,t1],[θob,t2]]
+
+Else
+
+Return [[a∙b,dp],[abs(b),nb],[abs(a),na],[cosine(θ),s],[θac,t1],[θob,t2]]
+
+ifEnd

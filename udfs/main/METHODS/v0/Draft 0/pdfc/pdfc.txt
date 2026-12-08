@@ -1,0 +1,1 @@
+Invalid∙Logi(TotA(m,n,o),Si(m,n,o))+Valid∙LogiC(TotA(m,n,o),Si(m,n,o))

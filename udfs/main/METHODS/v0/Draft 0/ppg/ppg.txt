@@ -1,0 +1,125 @@
+Local fx,lo,uq,ti,wno,𝒚,wz,sz,mz,po,m1,m2,m3,tiy,tiyz,tix
+
+
+fx|lim(x,x,var)=wno⇒fx
+
+getRight(solve(fx=0,wno))⇒ti
+
+GetType ti,fi
+
+If fi="EXPR"
+Then
+{}⇒ti
+Else
+ti⇒ti
+IfEnd
+
+getRight(solve(diff(fx,wno)=0,wno))⇒tqx
+
+GetType tqx,fi
+
+If fi="EXPR"
+Then
+{}⇒tqx
+Else
+tqx⇒tqx
+IfEnd
+
+1⇒i
+{}⇒pom
+
+While i≠dim(tqx)+1
+
+augment({fx|wno=sum(subList(tqx,i,i))},pom)⇒pom
+
+i+1⇒i
+
+WhileEnd
+
+{fx|wno=0}⇒tiy
+
+GetType tiy,fi
+
+If fi="EXPR"
+Then
+{}⇒tiy
+Else
+tiy⇒tiy
+IfEnd
+
+If dim(ti)≠0
+Then
+fill(xint,dim(ti))⇒m1
+Else
+{}⇒m1
+IfEnd
+
+If dim(tiy)≠0
+Then
+fill(yint,dim(tiy))⇒m2
+Else
+{}⇒m2
+IfEnd
+
+1⇒i
+
+{}⇒m3
+
+While i≠dim(tqx)+1
+
+diff(fx,wno,2,sum(subList(tqx,i,i)))⇒rs
+
+If rs=0
+Then
+augment(m3,{SPI})⇒m3
+ElseIf rs<0
+Then
+augment(m3,{Mαχ})⇒m3
+ElseIf rs>0
+Then
+augment(m3,{Mìñ})⇒m3
+IfEnd
+
+i+1⇒i
+
+WhileEnd
+augment({0},m1)⇒mz
+augment(mz,m2)⇒mz
+augment(mz,m3)⇒mz
+listToMat(mz)⇒mz
+
+If dim(tiy)≠0
+Then
+fill(0,dim(tiy))⇒tix
+Else
+{}⇒tix
+IfEnd
+
+If dim(ti)≠0
+Then
+fill(0,dim(ti))⇒tiyy
+Else
+{}⇒tiyy
+IfEnd
+
+{}⇒w1
+
+augment({𝒙},w1)⇒wz
+augment(wz,ti)⇒wz
+augment(wz,tix)⇒wz
+augment(wz,tqx)⇒wz
+listToMat(wz)⇒wz
+
+{}⇒rx
+
+augment({𝒚},rx)⇒rz
+augment(rz,tiyy)⇒rz
+augment(rz,tiy)⇒rz
+augment(rz,pom)⇒rz
+listToMat(rz)⇒rz
+
+augment(mz,wz)⇒po
+
+augment(po,rz)⇒po
+
+Return po

@@ -1,0 +1,17 @@
+Local dp,nb,vr,s,aa1,bb1
+
+tomat(aa1)⇒aa1
+tomat(bb1)⇒bb1
+
+dotp(aa1,bb1)⇒dp
+
+norm(bb1)⇒nb
+
+(dp/(nb×nb))⇒s
+bb1×s⇒vr
+aa1-vr⇒vr
+dotp(vr,[[i,j,k]])⇒vr
+
+
+Return [[a∙b,dp],[abs(b),nb],[(abs(b))^(2),(nb)^2],[pres,vr]]
+

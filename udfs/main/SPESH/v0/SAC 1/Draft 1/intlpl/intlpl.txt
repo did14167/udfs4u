@@ -1,0 +1,17 @@
+Local a,d,n,k1,u,poi,tu,t1
+
+getright(solve(dotP((a+𝒕×d),n)=k1,𝒕))⇒u
+gettype u,tu
+
+If tu≠"LIST"
+then
+Return u
+Else
+sum(u)⇒u
+a+u×d⇒t1
+
+dotP([[i,j,k]],t1)⇒poi
+
+Return [[t-value,u],[intersec,poi]]
+
+IfEnd

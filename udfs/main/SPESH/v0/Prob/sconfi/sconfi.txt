@@ -1,0 +1,11 @@
+Local mu,s,n,c,k,M,r,Margin
+
+SetDecimal
+
+abs(invNormCDf("C",c,1,0))⇒k
+
+k×(s/√(n))⇒M
+
+listToMat({Margin,Lower,Upper},{M,mu-M,mu+M})⇒r
+
+Return r

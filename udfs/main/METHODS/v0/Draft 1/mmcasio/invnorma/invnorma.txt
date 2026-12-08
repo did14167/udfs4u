@@ -1,0 +1,86 @@
+Local fun1,var,c1,c2,sxp1,spx2,v1,v2,xp1,xp2,i,j,plis,sxp2
+
+{}⇒plis
+fun1|lim(y,y,var)=x⇒fun1
+
+solve(diff(fun1)=1,x)⇒xp1
+solve(diff(fun1)=-1,x)⇒xp2
+
+ExpToStr xp1,sxp1
+ExpToStr xp2,sxp2
+
+StrSrc sxp1,"x",c1
+StrSrc sxp2,"x",c2
+
+If c1=0 and c2=0
+Then
+Goto1
+Else
+
+If c2=0
+Then
+getright(xp1)⇒xp1
+For 1⇒i To dim(xp1)
+sum(sublist(xp1,i))⇒v2
+fun1|x=v2⇒v1
+fun1|x=v1⇒v1
+
+If v1=v2
+Then
+
+augment(plis,{y=normal(fun1,x,v2)})⇒plis
+IfEnd
+Next
+IfEnd
+
+If c1=0 
+Then
+
+getright(xp2)⇒xp2
+For 1⇒j To dim(xp2)
+sum(sublist(xp2,j))⇒v2
+fun1|x=v2⇒v1
+fun1|x=v1⇒v1
+
+If v1=v2
+Then
+augment(plis,{y=normal(fun1,x,v2)})⇒plis
+IfEnd
+Next
+IfEnd
+
+If c2≠0 and c1≠0
+Then
+getright(xp1)⇒xp1
+getright(xp2)⇒xp2
+For 1⇒i To dim(xp1)
+sum(sublist(xp1,i))⇒v2
+fun1|x=v2⇒v1
+fun1|x=v1⇒v1
+
+If v1=v2
+Then
+augment(plis,{y=normal(fun1,x,v2)})⇒plis
+IfEnd
+Next
+
+For 1⇒j To dim(xp2)
+sum(sublist(xp2,j))⇒v2
+fun1|x=v2⇒v1
+fun1|x=v1⇒v1
+
+If v1=v2
+Then
+augment(plis,{y=normal(fun1,x,v2)})⇒plis
+IfEnd
+Next
+IfEnd
+
+Goto2
+IfEnd
+
+Lbl2
+Return plis
+Stop
+Lbl1
+Return "No Solution"

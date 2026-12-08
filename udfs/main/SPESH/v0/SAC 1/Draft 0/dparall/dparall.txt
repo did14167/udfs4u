@@ -1,0 +1,7 @@
+Local a1,a2,d,p,q
+
+unitV(d)⇒p
+
+crossP((a2-a1),p)⇒q
+
+Return norm(q)

@@ -1,0 +1,72 @@
+Local func,fnum,fden,stastb,mat,discx,degn,sfnuma,degd,sfdena,sta,stb,stc,std,fdena,fnuma,i,j,k,funca,oasy,hasy,vasy
+
+{nil}⇒vasy
+{nil}⇒hasy
+{nil}⇒oasy
+
+'degree
+fnum⇒fnuma
+-1⇒degn
+ExpToStr fnuma,sfnuma
+
+While sfnuma≠"0"
+diff(fnuma,𝒙)⇒fnuma
+ExpToStr fnuma,sfnuma
+degn+1⇒degn
+WhileEnd
+
+fden⇒fdena
+-1⇒degd
+ExpToStr fdena,sfdena
+
+While sfdena≠"0"
+diff(fdena,𝒙)⇒fdena
+ExpToStr fdena,sfdena
+degd+1⇒degd
+WhileEnd
+
+fnum/fden⇒func
+
+'discontinuity
+denominator(propFrac(func))⇒stc
+GetType stc,std
+If std="NUM"
+Then
+getRight(solve(fden=0,𝒙))⇒discx
+[[𝒙],[𝒚]]⇒mat
+For 1⇒i To dim(discx) 
+prod(sublist((discx),i,i))⇒sta
+lim(func,𝒙,sta)⇒stb
+augment(mat,[[sta],[stb]])⇒mat
+Next
+Message "No Asymptotes"
+Return trn(mat)
+
+Else
+'vert asymp
+getRight(solve(fden=0,𝒙))⇒vasy
+IfEnd
+augment({Vert},vasy)⇒vasy
+
+'hori asymp
+If degn<degd and std≠"NUM"
+Then
+{0}⇒hasy
+IfEnd
+augment({Hori},hasy)⇒hasy
+
+'oblique
+If degn>degd
+Then
+func⇒funca
+For 0⇒j To degn-degd
+diff(funca)⇒funca
+Next
+For 0⇒k To degn-degd
+∫(funca,𝒙)⇒funca
+Next
+{propFrac(func)-funca}⇒oasy
+IfEnd
+augment({Oblique},oasy)⇒oasy
+
+Return listToMat(vasy,hasy,oasy)

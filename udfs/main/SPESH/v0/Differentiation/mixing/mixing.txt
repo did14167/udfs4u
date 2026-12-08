@@ -1,0 +1,21 @@
+Local dvolin,conin,ivol,imas,dvolout,swi,dvol,volt,m,conout,dmas,mast,sta,itim,stb
+
+simplify(dvolin-dvolout)⇒dvol
+ivol+dvol×𝒕⇒volt
+
+m/volt⇒conout
+
+simplify(conin×dvolin-conout×dvolout)⇒dmas
+
+If swi=0
+Then
+Return listToMat({V,C,dm/dt},{volt,conout,dmas})
+ElseIf swi=1
+Then
+SetComplex
+dSolve(m'=dmas,𝒕,m,𝒕=itim,m=imas)⇒mast
+SetReal
+augment({volt,conout,dmas},getRight(mast))⇒sta
+listToMat({V,C,dm/dt,M},sta)⇒stb
+Return stb
+IfEnd

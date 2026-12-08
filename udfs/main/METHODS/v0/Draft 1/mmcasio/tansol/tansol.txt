@@ -1,0 +1,54 @@
+Local fun1,var,xco,yco,c1,df1,elis,f1p,fmat,i,lis,mat1,mat2,nlis,nlis2,plis,plis2,slis
+
+fun1|lim(y,y,var)=x⇒fun1
+
+diff(fun1,x,1)|x=p⇒df1
+
+fun1|x=p⇒f1p
+
+solve(df1∙(xco-p)+f1p=yco,p)⇒lis
+
+ExpToStr lis,slis
+
+StrSrc slis,"p",c1
+
+If c1=0 
+Then
+Goto sadend
+Else
+getright(lis)⇒lis
+
+{}⇒plis
+{}⇒nlis
+
+
+fill(p,dim(lis))⇒plis2
+
+fill(≫,dim(lis))⇒elis
+
+fill(y,dim(lis))⇒nlis2
+
+
+For 1⇒i To dim(lis)
+
+augment(plis,sublist(lis,i,i))⇒plis
+
+augment(nlis,{tanline(fun1,x,sum(sublist(lis,i,i)))})⇒nlis
+
+Next
+
+augment(ListToMat(plis2),augment(ListToMat(elis),ListToMat(plis)))⇒mat1
+augment(ListToMat(nlis2),augment(ListToMat(elis),ListToMat(nlis)))⇒mat2
+
+augment([[We,y,Sub,yco,yco],[want,≫,point,≫,≫],[p,(x-p)∙(f′o(p))+fo(p),x≫xco,-(p-xco)∙(f′o(p))+fo(p),-(df1)∙(p-xco)+f1p]],trn(mat1))⇒fmat
+
+augment(fmat,[[Finding],[the],[y]])⇒fmat
+trn(augment(fmat,trn(mat2)))⇒fmat
+
+Return fmat
+
+Stop
+IfEnd
+
+Lbl sadend
+Return "No Solution" 

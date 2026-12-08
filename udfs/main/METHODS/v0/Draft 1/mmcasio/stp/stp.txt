@@ -1,0 +1,35 @@
+Local f,xraw,xlis,ylis,typlis,d2,n1,fmat,dom,i
+
+f|lim(y,y,v)=𝒙⇒f
+dom|lim(y,y,v)=𝒙⇒dom
+
+getRight(solve(diff(f,𝒙)=0|dom,𝒙))⇒xraw
+
+augment({v},xraw)⇒xlis
+{fo(v)}⇒ylis
+{Type}⇒typlis
+{d^2/dx^2}⇒d2
+
+
+For 1⇒i To dim(xraw)
+
+augment(ylis,{f|𝒙=sum(subList(xraw,i,i))})⇒ylis
+
+diff(f,𝒙,2)|𝒙=sum(subList(xraw,i,i))⇒n1
+
+augment(d2,{n1})⇒d2
+
+If n1<0:Then
+augment(typlis,{LocalMax})⇒typlis
+ElseIf n1=0:Then
+augment(typlis,{SPI})⇒typlis
+ElseIf n1>0:Then
+augment(typlis,{LocalMin})⇒typlis
+IfEnd
+
+Next
+
+
+augment(ListToMat(typlis),augment(ListToMat(xlis),augment(ListToMat(ylis),ListToMat(d2))))⇒fmat
+
+Return fmat

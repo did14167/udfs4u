@@ -1,0 +1,7 @@
+pLocal ta,tb,tc,ab,ac,cb,mx,lis,v1,v2,v3,s1,cv
+
+GetType c,tc
+If tc="NUM" 
+then
+{numerator(c)}
+IfEnd

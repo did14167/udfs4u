@@ -1,0 +1,94 @@
+Local subs,swi,𝒛,Lsub1,Rsub1
+𝒙+𝒚𝒾⇒𝒛
+SetComplex
+SetRadian
+SetStandard
+'getLeft( getRight(
+
+getLeft(subs)⇒Lsub1
+getRight(subs)⇒Rsub1
+
+If swi=1
+Then
+Return cExpand(Lsub1)^2=Rsub1^2
+
+ElseIf swi=2
+Then
+getLeft(rewrite(expand(cExpand(Lsub1)^2= cExpand(Rsub1)^2)))⇒sta
+diff(diff(sta,𝒙),𝒙)/2⇒stb
+simplify(sta/stb)⇒stc
+diff(stc,𝒙)|𝒙=0⇒std
+diff(stc,𝒚)|𝒚=0⇒ste
+stc|𝒙=0|𝒚=0⇒stf
+Return (𝒙-std/2)^2+(𝒚-ste/2)^2=simplify((std^2+ste^2-4×stf)/4)
+
+ElseIf swi=3
+Then
+simplify(getLeft(rewrite(expand(cExpand(Lsub1)^2=cExpand(Rsub1)^2))))⇒sta
+Return solve(sta,𝒚)
+
+ElseIf swi=4
+Then
+Return solve(Lsub1=0,𝒚)
+
+ElseIf swi=5
+Then
+Local subs,𝒛,sta,stb,stc,std,ste,stf,stg,sth,sti,stj
+ExpToStr expand(Lsub1),sta
+StrMid sta,4,stc
+strToExp(stc)⇒ste
+re(ste-𝒛)⇒sti
+im(ste-𝒛)⇒stj
+ExpToStr expand(Rsub1),stb
+StrMid stb,4,std
+strToExp(std)⇒stf
+re(stf-𝒛)⇒stg
+im(stf-𝒛)⇒sth
+If sti-stg+stj-sth=0
+Then
+Return "Check Inputs"
+ElseIf sti=stg
+Then
+Return 𝒙=simplify((stj×stg-sti×sth)/(stj-sth))
+ElseIf stj=sth
+Then
+Return 𝒚=simplify((sti×sth-stj×stg)/(sti-stg))
+Else
+Return y=simplify(𝒙×(stj-sth)/(sti-stg)+(sti×sth-stj×stg)/(sti-stg))
+IfEnd
+
+ElseIf swi=6
+Then
+Local subs,𝒛,sta,stb,stc,std,ste,stf,stg,sth,sti,stj
+ExpToStr expand(Lsub1),sta
+StrMid sta,4,stb
+strToExp(stb)⇒stc
+re(stc-𝒛)⇒std
+im(stc-𝒛)⇒ste
+ExpToStr expand(Rsub1-𝜋),stf
+StrMid stf,4,stg
+strToExp(stg)⇒sth
+re(sth-𝒛)⇒sti
+im(sth-𝒛)⇒stj
+
+If std-sti+ste-stj=0
+Then
+Return "Check Inputs"
+ElseIf std=sti
+Then
+Return 𝒙=simplify((ste×sti-std×stj)/(stj-ste))
+Else
+Return y=simplify(𝒙×(stj-ste)/(std-sti)+(ste×sti-std×stj)/(stj-ste))
+IfEnd
+
+ElseIf swi=7
+Then
+Local sta,stb,stc,std,ste,stf,stg,sth,sti,stj
+ExpToStr expand(Lsub1),sta
+StrMid sta,4,stb
+strToExp(stb)⇒stc
+re(stc-𝒛)⇒std
+im(stc-𝒛)⇒ste
+Return 𝒚=expand(tan(Rsub1)×𝒙+ste-std×tan(Rsub1))
+
+IfEnd

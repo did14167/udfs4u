@@ -1,0 +1,21 @@
+
+
+getRight(t1)⇒tt1
+getRight(t2)⇒tt2
+
+subpt(tt1,{𝒙=0,𝒚=0})⇒n1
+subpt(tt2,{𝒙=0,𝒚=0})⇒n2
+
+subpt(tt1-n1,{𝒙=0,𝒚=1})⇒s1
+subpt(tt2-n2,{𝒙=1,𝒚=0})⇒s2
+
+subpt(tt1-n1,{𝒙=1,𝒚=0})⇒d1
+subpt(tt2-n2,{𝒙=0,𝒚=1})⇒d2
+
+[[d1,s1],[s2,d2]]⇒linemat
+
+[[n1],[n2]]⇒transmat
+
+Return {linemat,transmat}
+
+DelVar tt1,tt2,n1,n2,s1,s2,d1,d2,prs

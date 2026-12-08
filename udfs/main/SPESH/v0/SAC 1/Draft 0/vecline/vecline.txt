@@ -1,0 +1,3 @@
+Local aa,ab
+
+Return {aa,(ab-aa)𝒕}

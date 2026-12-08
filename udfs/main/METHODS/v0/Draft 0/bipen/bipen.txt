@@ -1,0 +1,7 @@
+Local a,b,c,d
+If b=d
+ Then
+ Return solve((𝒙-a)^2+(𝒚-b)^2=(𝒙-c)^2+(𝒚-d)^2,𝒙)
+Else
+ Return solve((𝒙-a)^2+(𝒚-b)^2=(𝒙-c)^2+(𝒚-d)^2,𝒚)
+IfEnd

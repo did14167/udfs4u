@@ -1,0 +1,33 @@
+Local a,b,c,stc,ab,ac,cb,mx,lis,v1,v2,v3,s1,cv,c1
+
+GetType c,stc
+If stc="NUM"
+Then
+{c,abs(denominator(c)-numerator(c))}⇒c
+GetType c,stc
+IfEnd
+If stc="LIST"
+Then
+listToMat(c)⇒c
+norm(subMat(c,1,1,1,1))⇒v1
+norm(subMat(c,1,2,1,2))⇒v2
+norm(b-a)⇒v3
+v3/(v1+v2)⇒s1
+unitV(b-a)×v1×s1+a⇒cv
+matToList(cv,1)⇒cv
+Return {"C",cv}
+
+Else
+norm(crossP(b-a,b-c))⇒c1
+If c1≠0
+Then
+Return "Not Collinear"
+Else
+norm(b-a)⇒ab
+norm(c-a)⇒ac
+norm(b-c)⇒cb
+{ab,ac,cb}⇒lis
+max(lis)⇒mx
+Return trn(listToMat({AB,AC,CB},{ab/mx,ac/mx,cb/mx}))
+IfEnd
+IfEnd

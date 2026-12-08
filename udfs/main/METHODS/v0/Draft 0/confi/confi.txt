@@ -1,0 +1,27 @@
+Local 𝒂,𝒃,𝒄,𝒌,𝒑,𝒎,𝒘,prr
+
+If 𝒂≥1
+
+Then
+
+(𝒂/𝒃)⇒prr
+
+Else
+
+𝒂⇒prr
+
+IfEnd
+
+abs(invNormCDf("C",𝒄,1,0))⇒𝒌
+
+prr-𝒌×√(prr×(1-prr)/𝒃)⇒𝒑
+
+prr+𝒌×√(prr×(1-prr)/𝒃)⇒𝒒
+
+𝒌×√(prr×(1-prr)/𝒃)⇒𝒎
+
+√(prr×(1-prr)/𝒃)⇒𝒘
+
+prr⇒𝒂
+
+Return [[por,𝒂],[ME,𝒎][zscore,𝒌],[lower,𝒑],[upper,𝒒],[σ,𝒘],[size,𝒃],[level,𝒄]]

@@ -1,0 +1,3 @@
+Local lis,num
+
+Return sum(sublist(lis,num,num))

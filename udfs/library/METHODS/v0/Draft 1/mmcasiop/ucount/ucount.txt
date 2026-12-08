@@ -1,0 +1,40 @@
+fnn(𝒂)
+
+ GetType t1,m1
+ GetType t2,m2
+
+ If m1="STR"
+ Then
+
+  If t2=1 or t2=3
+  Then
+  ∫(pp(𝒙),𝒙,dw,n2)⇒q
+  ElseIf t2=2 or t2=4
+  Then
+  ∫(pp(𝒙),𝒙,n2,ab)⇒q
+  IfEnd
+
+ ElseIf m2="STR"
+ Then
+
+  If t1=1 or t1=3
+  Then
+  ∫(pp(𝒙),𝒙,n1,ab)⇒q
+  ElseIf t1=2 or t1=4
+  Then
+  ∫(pp(𝒙),𝒙,dw,n1)⇒q
+  IfEnd
+
+ Else
+
+  If t1=1 or t1=3
+  Then
+  ∫(pp(𝒙),𝒙,n1,n2)⇒q
+  ElseIf t1=2 or t1=4
+  Then
+  ∫(pp(𝒙),𝒙,n2,n1)⇒q
+  IfEnd
+
+ IfEnd
+
+Return q

@@ -1,0 +1,76 @@
+Local len,var,l1,l2
+
+
+StrSrc 𝒂,"𝒙",var
+StrLen 𝒂,len
+
+StrLeft 𝒂,Logi5(var-2),n1
+StrRight 𝒂,Logi5((len-var)-1),n2
+
+
+StrLeft 𝒂,Logi5(var-1),t1
+StrRight 𝒂,Logi5((len-var)),t2
+
+StrLeft t2,1,t2
+StrRight t1,1,t1
+
+
+
+StrLen n1,l1
+StrLen n2,l2
+0⇒i
+If l1>0
+Then
+strToExp(n1)⇒n1
+i+1⇒i
+IfEnd
+
+If l2>0
+Then
+strToExp(n2)⇒n2
+i+1⇒i
+IfEnd
+
+If t1="<"
+Then
+1⇒t1
+ElseIf t1=">"
+Then
+2⇒t1
+ElseIf t1="≤"
+Then
+3⇒t1
+ElseIf t1="≥"
+Then
+4⇒t1
+ElseIf t1="="
+Then
+0⇒t1
+IfEnd
+
+
+If t2="<"
+Then
+1⇒t2
+ElseIf t2=">"
+Then
+2⇒t2
+ElseIf t2="≤"
+Then
+3⇒t2
+ElseIf t2="≥"
+Then
+4⇒t2
+ElseIf t2="="
+Then
+0⇒t2
+IfEnd
+
+Return t1
+
+
+
+
+
+
+

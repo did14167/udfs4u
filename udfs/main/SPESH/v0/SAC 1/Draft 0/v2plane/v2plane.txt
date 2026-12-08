@@ -1,0 +1,7 @@
+Local aa,da,db,n,r,𝒙,𝒚,𝒛
+
+crossP(da,db)⇒n
+
+[[𝒙],[𝒚],[𝒛]]⇒r
+
+Return {n,dotP(r,n)=dotP(aa,n),{aa,s×da,t×db}}

@@ -1,0 +1,5 @@
+Local a,d,n,k,u
+
+solve(dotP((a+𝒕×d),n)=k,𝒕)⇒u
+
+Return {a+(d)×𝒕|u,u}

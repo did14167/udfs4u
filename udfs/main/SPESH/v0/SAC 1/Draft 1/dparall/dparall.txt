@@ -1,0 +1,15 @@
+Local a1,a2,d,p,q,diso,aa1
+
+unitV(d1)⇒p
+
+crossP((a2-a1),p)⇒q
+
+norm(q)⇒diso
+
+dotp(-a1+a2,[[i],[j],[k]])⇒aa1
+
+dotp(q,[[i],[j],[k]])⇒q
+
+dotp(p,[[i],[j],[k]])⇒p
+
+Return [[d/abs(d),p],[-v1+v2,aa1],[xproduct,q],[dis,diso]]

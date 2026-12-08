@@ -1,0 +1,19 @@
+Local ka,n,P,diso,n1,ka,mn,Pm,c1
+
+listToMat(P)⇒Pm
+
+dotp(Pm,n1)⇒c1
+
+if c1=ka
+then
+Return "Point is on plane"
+
+Else
+
+norm(n1)⇒mn
+
+abs((ka-c1)/mn)⇒diso
+
+Return [[dproduct,c1],[abs(n),mn],[dis,diso]]
+
+ifend

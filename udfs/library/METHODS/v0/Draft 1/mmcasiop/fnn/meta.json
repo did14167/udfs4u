@@ -1,0 +1,15 @@
+{
+  "name": "fnn",
+  "category": "library",
+  "wace_topic": "METHODS/v0/Draft 1/mmcasiop",
+  "owner": "did14167",
+  "dependencies": [
+    "logi5",
+    "logi5-(function)"
+  ],
+  "status": "finished",
+  "qa_verified": false,
+  "approved": true,
+  "lifecycle": "active",
+  "last_updated": "2026-12-08"
+}

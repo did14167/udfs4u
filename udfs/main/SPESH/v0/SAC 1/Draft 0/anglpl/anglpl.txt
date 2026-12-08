@@ -1,0 +1,3 @@
+Local d,n
+
+Return sin⁻¹(abs(dotP(d,n))/(norm(d)×norm(n)))

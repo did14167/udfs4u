@@ -1,0 +1,19 @@
+Local f,xv,yv,tang
+
+f|lim(y,y,v)=𝒙⇒f
+
+getRight(solve(diff(f,𝒙,1)=m))⇒xv
+
+If dim(xv)=1:Then
+y=expand(m×(v-sum(xv))+(f|𝒙=sum(xv)))⇒tang
+
+ElseIf dim(xv)>1:Then
+{}⇒tang
+
+For 1⇒i To dim(xv)
+augment(tang,{y=expand(m×(x-sum(sublist(xv,i,i)))+(f|𝒙=sum(sublist(xv,i,i))))})⇒tang
+Next
+
+IfEnd
+
+Return tang

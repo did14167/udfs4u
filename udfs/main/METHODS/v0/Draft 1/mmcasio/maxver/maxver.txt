@@ -1,0 +1,17 @@
+Local fun1,fun2,var,dom,sta,xma,mv,var1
+
+fun1|lim(y,y,var)=x⇒fun1
+fun2|lim(y,y,var)=x⇒fun2
+dom|lim(y,y,var)=x⇒dom
+
+getRight(fmax(abs(fun1-fun2)|dom,x))⇒var1
+prod(sublist(var1,1,1))⇒mv
+prod(sublist(var1,2,2))⇒xma
+
+diff(abs(fun1-fun2),x)|x=xma⇒sta
+If sta=0
+Then
+Return [[Dist,mv],[var,xma],[Type,Station]]
+Else
+Return [[Dist,mv],[var,xma],[Type,EndPt]]
+IfEnd

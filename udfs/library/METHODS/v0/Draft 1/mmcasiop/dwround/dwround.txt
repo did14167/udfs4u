@@ -1,0 +1,1 @@
+sum(subList(a-getRight(solve(sin((a-z)∙𝜋ʳ)=0,z)|0≤z≤1),1,1))

@@ -1,0 +1,8 @@
+Local un,aa1,bb1
+
+tomat(aa1)⇒aa1
+tomat(bb1)⇒bb1
+
+unitv(crossp(aa1,bb1))⇒un
+
+Return un

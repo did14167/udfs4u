@@ -1,0 +1,25 @@
+Local p,q,r,s,α,T,μ,σ,n,m,thr
+SetDecimal
+
+σ/√(n)⇒s
+
+If T=1:
+Then:
+invNormCDf("L",α,s,μ)⇒p
+normCDF(p,∞,s,m)⇒r
+Return [[CritV,p],[Pr,r]]
+
+ElseIf T=2:
+Then:
+invNormCDf("R",α,s,μ)⇒p
+normCDF(-∞,p,s,m)⇒r
+Return [[CritV,p],[Pr,r]]
+
+ElseIf T=3:
+Then:
+invNormCDf("L",α/2,s,μ)⇒p
+invNormCDf("R",α/2,s,μ)⇒q
+normCDf(p,q,s,m)⇒r
+Return [[CritV1,p],[CritV2,q],[Pr,r]]
+
+IfEnd

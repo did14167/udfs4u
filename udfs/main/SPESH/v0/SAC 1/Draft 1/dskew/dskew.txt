@@ -1,0 +1,9 @@
+Local a1,d1,a2,d2,diso,nit,mit
+
+abs(dotP(unitV(crossP(d1,d2)),(a2-a1)))⇒diso
+
+dotp(unitV(crossP(d1,d2)),[[i,j,k]])⇒nit
+
+dotp(-a1+a2,[[i,j,k]])⇒mit
+
+Return [[-v1+v2,mit],[d1xd2/abs(d1xd2),nit],[dis,diso]]

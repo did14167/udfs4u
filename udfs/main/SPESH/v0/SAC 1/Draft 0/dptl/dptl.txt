@@ -1,0 +1,6 @@
+Local p,a,d,s,u
+
+p-a⇒s
+
+norm(crossP(s,d))⇒u
+Return u/norm(d)

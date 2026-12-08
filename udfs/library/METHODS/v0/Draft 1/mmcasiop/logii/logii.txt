@@ -1,0 +1,1 @@
+piecewise(x<a or x>a,0,piecewise(x=a,1,1/0))

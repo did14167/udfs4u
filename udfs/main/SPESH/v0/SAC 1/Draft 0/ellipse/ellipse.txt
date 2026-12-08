@@ -1,0 +1,214 @@
+Local a,b,c,A,B,C,k,𝒂,𝒃,𝒄,𝒔,𝒕,𝒖,𝒗,ss,sss,ss1,ss2,ss3,ss4,pp1,pp2,k1,k2,k3,k4,𝒆,𝒎,cc1
+
+ClrText
+
+(a+b)/2⇒c
+
+(A+B)/2⇒C
+
+(x-a)^2+(y-A)^2⇒ss
+
+(x-b)^2+(y-B)^2⇒sss
+
+ExpToStr ss,ss1
+
+ExpToStr sss,ss2
+
+StrJoin "√(",ss1,ss1
+
+StrJoin ss1,")",ss1
+
+StrJoin ss1,"+",ss1
+
+StrJoin ss1,"√(",ss1
+
+StrJoin ss1,ss2,ss1
+
+StrJoin ss1,")",ss1
+
+StrJoin ss1,"=",ss1
+
+ExpToStr k,k1
+
+StrJoin ss1,k1,ss1
+
+Print ss1
+Print " "
+
+(x-a)^2+(y-A)^2⇒ss
+
+(x-b)^2+(y-B)^2⇒sss
+
+ExpToStr ss,ss1
+
+ExpToStr sss,ss2
+
+StrJoin "√(",ss1,ss1
+
+StrJoin ss1,")",ss1
+
+StrJoin ss1,"=",ss1
+
+StrJoin ss1,k1,ss1
+
+StrJoin ss1,"-",ss1
+
+StrJoin ss1,"√(",ss1
+
+StrJoin ss1,ss2,ss1
+
+StrJoin ss1,")",ss1
+
+Print ss1
+Print " "
+(x-a)^2+(y-A)^2⇒ss
+
+(x-b)^2+(y-B)^2⇒sss
+
+ExpToStr ss,ss1
+
+ExpToStr sss,ss2
+
+
+StrJoin ss1,"=",ss1
+
+ExpToStr k^2,k2
+
+StrJoin ss1,k2,ss1
+
+StrJoin ss1,"-",ss1
+
+ExpToStr 2×k,k3
+
+StrJoin ss1,k3,ss1
+
+StrJoin ss1,"√(",ss1
+
+StrJoin ss1,ss2,ss1
+
+StrJoin ss1,")",ss1
+
+StrJoin ss1,"+",ss1
+
+StrJoin ss1,ss2,ss1
+
+Print ss1
+Print " "
+
+
+(x-a)^2+(y-A)^2⇒ss
+
+(x-b)^2+(y-B)^2⇒sss
+
+ExpToStr (-(x-b)^2-(y-B)^2-k^2),ss3
+
+ExpToStr 2×k,k3
+
+ExpToStr ss,ss1
+
+ExpToStr sss,ss2
+
+StrJoin ss1,ss3,ss1
+
+StrJoin ss1,"=",ss1
+
+StrJoin ss1,"-",ss1
+
+StrJoin ss1,k3,ss1
+
+StrJoin ss1,"√(",ss1
+
+StrJoin ss1,ss2,ss1
+
+StrJoin ss1,")",ss1
+
+Print ss1
+Print " "
+
+ExpToStr simplify(((x-a)^2+(y-A)^2-(x-b)^2-(y-B)^2-k^2)^2),ss4
+
+
+ExpToStr ss,ss1
+
+ExpToStr sss,ss2
+
+ExpToStr 4×k^2,k4
+
+StrJoin ss4,"=",ss4
+
+StrJoin ss4,k4,ss4
+
+StrJoin ss4,"(",ss4
+
+StrJoin ss4,ss2,ss4
+
+StrJoin ss4,")",ss4
+
+Print ss4
+Print " "
+
+((x-a)^2+(y-A)^2-(x-b)^2-(y-B)^2-k^2)^2-(-2×k×√((x-b)^2+(y-B)^2))^2⇒𝒎
+
+
+
+𝒎|𝒙=c⇒𝒆
+
+𝒆|y=C⇒𝒆
+
+simplify(((x-a)^2+(y-A)^2-(x-b)^2-(y-B)^2-k^2)^2-(-2×k×√((x-b)^2+(y-B)^2))^2-𝒆)⇒𝒔
+
+𝒔|𝒙=c⇒𝒕
+
+𝒔|𝒚=C⇒𝒖
+
+ExpToStr -𝒆,cc1
+
+ExpToStr rFactor(completesqr(simplify(𝒕))),pp1
+
+ExpToStr rFactor(completesqr(simplify(𝒖))),pp2
+
+StrJoin "(",pp1,pp1
+
+StrJoin pp1,")",pp1
+
+StrJoin pp1,"+",pp1
+
+StrJoin pp1,"(",pp1
+
+StrJoin pp1,pp2,pp1
+
+StrJoin pp1,")",pp1
+
+StrJoin pp1,"=",pp1
+
+StrJoin pp1,cc1,pp1
+
+Print pp1
+Print " "
+
+ExpToStr -𝒆,cc1
+
+ExpToStr rFactor(simplify(completesqr(simplify(𝒕))/(-𝒆))),pp1
+
+ExpToStr rFactor(simplify(completesqr(simplify(𝒖))/(-𝒆))),pp2
+
+StrJoin "(",pp1,pp1
+
+StrJoin pp1,")",pp1
+
+StrJoin pp1,"+",pp1
+
+StrJoin pp1,"(",pp1
+
+StrJoin pp1,pp2,pp1
+
+StrJoin pp1,")",pp1
+
+StrJoin pp1,"=",pp1
+
+StrJoin pp1,"1",pp1
+
+Print pp1
+Print " "
+strToExp(pp1)⇒pp1
+Return pp1

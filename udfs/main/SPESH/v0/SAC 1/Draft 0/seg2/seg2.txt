@@ -1,0 +1,45 @@
+Local circ,poxa,poya,poxb,poyb,dcirc,sta,stb,stc,std,cenx,ceny,rad,theta,α,β,ste,stf,stg,sti,stj,stk,alp,bet
+
+impDiff(circ,𝒙,𝒚)⇒dcirc
+solve(getRight(dcirc)=1)⇒sta
+solve(augment({circ},sta),{𝒙,𝒚})⇒stb
+getRight(stb)⇒stc
+subList(stc,1,1)+subList(stc,2,2)⇒std
+
+DelVar dcirc,sta,stb,stc
+
+ExpToStr std,ste
+StrLen ste,stf
+StrMid ste,2,stg,stf-2
+strToExp(stg)⇒sti
+
+listitem(sti,1)⇒cenx
+listitem(sti,2)⇒ceny
+
+tan⁻¹((ceny-poya)/(cenx-poxa))⇒α
+tan⁻¹((ceny-poyb)/(cenx-poxb))⇒β
+
+ExpToStr α,alp
+StrSrc alp,"Undefined",stj
+If stj>0
+Then
+(𝜋/2)ʳ⇒α
+IfEnd
+ExpToStr β,bet
+StrSrc bet,"Undefined",stj
+If stj>0
+Then
+(𝜋/2)ʳ⇒β
+IfEnd
+DelVar stj
+
+If α>(𝜋/2)ʳ or β>(𝜋/2)ʳ
+Then
+𝜋ʳ-abs(α-β)⇒theta
+Else
+abs(β-α)⇒theta
+IfEnd
+√(getRight(circ))⇒rad
+
+listToMat({rad,theta,simplify(.5×rad^2×(theta-sin(theta)))})⇒stk
+Return trn(augment(listToMat({r,θ,Area}),stk))

@@ -1,0 +1,13 @@
+Local fooo
+𝒂⇒pfp
+𝒃⇒dw
+𝒄⇒ab
+
+GetType 𝒂,fooo
+If fooo="EXPR" or fooo="NUM"
+Then
+Define pp(𝒙)=pfp
+IfEnd
+
+pr(1)⇒μ
+pr(3)⇒σ

@@ -1,0 +1,23 @@
+Local lb,ub,mu,sd,zsa,zsb,sta,stb,stc,std,ste
+approx(normCDf(lb,ub,sd,mu))⇒sta
+
+ExpToStr lb,stb
+StrSrc stb,"∞",stc
+ExpToStr ub,std
+StrSrc std,"∞",ste
+
+If stc>0
+Then
+-∞⇒zsa
+Else
+(lb-mu)/sd⇒zsa
+IfEnd
+
+If ste>0
+Then
+∞⇒zsb
+Else
+(ub-mu)/sd⇒zsb
+IfEnd
+
+Return listToMat({Pr,zscore1,zscore2},{approx(sta),zsa,zsb})

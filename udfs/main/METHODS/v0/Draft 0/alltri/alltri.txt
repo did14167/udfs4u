@@ -1,0 +1,331 @@
+Local a,b,c,A,B,C,err,sol,nosol,snum,anum,Ak,Bk,Ck,ak,bk,ck,s,a2,b2,c2,A2,B2,C2
+
+
+SetDegree
+"No Solution"⇒nosol
+1ᴇ-6⇒err
+a⇒a2
+b⇒b2
+c⇒c2
+A⇒A2
+B⇒B2
+C⇒C2
+
+0⇒snum
+0⇒anum
+0⇒Ak
+0⇒Bk
+0⇒Ck
+0⇒ak
+0⇒bk
+0⇒ck
+
+If a≠0: Then
+ snum+1⇒snum
+ 1⇒ak
+IfEnd
+
+If b≠0: Then
+ snum+1⇒snum
+ 1⇒bk
+IfEnd
+
+If c≠0: Then
+ snum+1⇒snum
+ 1⇒ck
+IfEnd
+
+If A≠0: Then
+ anum+1⇒anum
+ 1⇒Ak
+IfEnd
+
+If B≠0: Then
+ anum+1⇒anum
+ 1⇒Bk
+IfEnd
+
+If C≠0: Then
+ anum+1⇒anum
+ 1⇒Ck
+IfEnd
+
+If sum({anum,snum})<3:Then
+ Return "Not Enough Information"
+ Stop
+IfEnd
+
+If anum=3: Then
+ If abs(A+B+C-180)>err: Then
+  Return "No Triangle"
+  Stop
+ ElseIf sum({a,b,c})=0
+  Then
+  Return "Infinitely Many Solutions"
+  Stop
+ IfEnd
+IfEnd
+
+If snum=3: Then
+ cos⁻¹((b^2+c^2-a^2)/(2×b×c))⇒A
+ cos⁻¹((a^2+c^2-b^2)/(2×a×c))⇒B
+ 180-A-B⇒C
+IfEnd
+
+
+If anum=2 and snum≤2: Then
+ If Ak=0:Then:180-B-C⇒A:IfEnd
+ If Bk=0:Then:180-A-C⇒B:IfEnd
+ If Ck=0:Then:180-A-B⇒C:IfEnd
+
+ If ak=1: Then
+  (a/sin(A))×sin(B)⇒b
+  (a/sin(A))×sin(C)⇒c
+ IfEnd
+ If bk=1: Then
+  (b/sin(B))×sin(A)⇒a
+  (b/sin(B))×sin(C)⇒c
+ IfEnd
+ If ck=1: Then
+  (c/sin(C))×sin(B)⇒b
+  (c/sin(C))×sin(A)⇒a
+ IfEnd
+IfEnd
+
+If snum=2 and anum≤2: Then
+ If sum({ak,bk,Ck})=3 :Then
+ √(a^2+b^2-2×a×b×cos(C))⇒c
+  cos⁻¹((b^2+c^2-a^2)/(2×b×c))⇒A
+  180-A-C⇒B
+ IfEnd
+ If sum({bk,ck,Ak})=3 :Then
+ √(b^2+c^2-2×b×c×cos(A))⇒a
+  cos⁻¹((a^2+c^2-b^2)/(2×a×c))⇒B
+  180-A-B⇒C
+ IfEnd
+ If sum({ak,ck,Bk})=3 :Then
+ √(a^2+c^2-2×a×c×cos(B))⇒b
+  cos⁻¹((b^2+c^2-a^2)/(2×b×c))⇒A
+  180-A-B⇒C
+ IfEnd
+
+
+ If sum({ak,Ak,bk})=3
+  Then
+  b×sin(A)/a⇒s
+  If s>1+err: Then:
+   Return nosol
+   Stop
+  IfEnd
+  If abs(s-1)<err: Then:
+   90⇒B
+   180-A-B⇒C
+   If C≤0:Then
+    Return nosol
+    Stop
+   IfEnd
+   a×sin(C)/sin(A)⇒c
+  Else
+   nosol⇒sol
+   sin⁻¹(s)⇒B
+   180-B⇒B2
+   180-A-B⇒C
+   If C>err: Then
+    a×sin(C)/sin(A)⇒c
+    {}⇒sol
+    augment(sol,{{a,b,c,A,B,C}})⇒sol
+   IfEnd
+   180-A-B2⇒C2
+   If C2>err: Then
+    a×sin(C2)/sin(A)⇒c2
+    augment(sol,{{a2,b2,c2,A2,B2,C2}})⇒sol
+   IfEnd   
+   Return sol
+   Stop
+  IfEnd 
+
+ ElseIf sum({ak,Ak,ck})=3
+  Then
+
+  c×sin(A)/a⇒s
+  If s>1+err: Then:
+   Return nosol
+   Stop
+  IfEnd
+  If abs(s-1)<err: Then:
+   90⇒C
+   180-A-C⇒B
+   If B≤0:Then
+    Return nosol
+    Stop
+   IfEnd
+   a×sin(B)/sin(A)⇒b
+  Else
+   nosol⇒sol
+   sin⁻¹(s)⇒C
+   180-C⇒C2
+   180-A-C⇒B
+   If B>err: Then
+    a×sin(B)/sin(A)⇒b
+    {}⇒sol
+    augment(sol,{{a,b,c,A,B,C}})⇒sol
+   IfEnd
+   180-A-C2⇒B2
+   If B2>err: Then
+    a×sin(B2)/sin(A)⇒b2
+    augment(sol,{{a2,b2,c2,A2,B2,C2}})⇒sol
+   IfEnd   
+   Return sol
+   Stop
+  IfEnd
+
+
+ ElseIf sum({bk,Bk,ak})=3
+  Then
+
+  a×sin(B)/b⇒s
+  If s>1+err: Then:
+   Return nosol
+   Stop
+  IfEnd
+  If abs(s-1)<err: Then:
+   90⇒A
+   180-B-A⇒C
+   If C≤0:Then
+    Return nosol
+    Stop
+   IfEnd
+   b×sin(C)/sin(B)⇒c
+  Else
+   nosol⇒sol
+   sin⁻¹(s)⇒A
+   180-A⇒A2
+   180-B-A⇒C
+   If C>err: Then
+    b×sin(C)/sin(B)⇒c
+    {}⇒sol
+    augment(sol,{{a,b,c,A,B,C}})⇒sol
+   IfEnd
+   180-B-A2⇒C2
+   If C2>err: Then
+    b×sin(C2)/sin(B)⇒c2
+    augment(sol,{{a2,b2,c2,A2,B2,C2}})⇒sol
+   IfEnd   
+   Return sol
+   Stop
+  IfEnd 
+
+
+ ElseIf sum({bk,Bk,ck})=3
+  Then
+
+  c×sin(B)/b⇒s
+  If s>1+err: Then:
+   Return nosol
+   Stop
+  IfEnd
+  If abs(s-1)<err: Then:
+   90⇒C
+   180-B-C⇒A
+   If A≤0:Then
+    Return nosol
+    Stop
+   IfEnd
+   b×sin(A)/sin(B)⇒a
+  Else
+   nosol⇒sol
+   sin⁻¹(s)⇒C
+   180-C⇒C2
+   180-B-C⇒A
+   If A>err: Then
+    b×sin(A)/sin(B)⇒a
+    {}⇒sol
+    augment(sol,{{a,b,c,A,B,C}})⇒sol
+   IfEnd
+   180-B-C2⇒A2
+   If A2>err: Then
+    b×sin(A2)/sin(B)⇒a2
+    augment(sol,{{a2,b2,c2,A2,B2,C2}})⇒sol
+   IfEnd   
+   Return sol
+   Stop
+  IfEnd 
+
+
+ ElseIf sum({ck,Ck,ak})=3
+  Then
+
+  a×sin(C)/c⇒s
+  If s>1+err: Then:
+   Return nosol
+   Stop
+  IfEnd
+  If abs(s-1)<err: Then:
+   90⇒A
+   180-C-A⇒B
+   If B≤0:Then
+    Return nosol
+    Stop
+   IfEnd
+   c×sin(B)/sin(C)⇒b
+  Else
+   nosol⇒sol
+   sin⁻¹(s)⇒A
+   180-A⇒A2
+   180-C-A⇒B
+   If B>err: Then
+    c×sin(B)/sin(C)⇒b
+    {}⇒sol
+    augment(sol,{{a,b,c,A,B,C}})⇒sol
+   IfEnd
+   180-C-A2⇒B2
+   If B2>err: Then
+    c×sin(B2)/sin(A)⇒b2
+    augment(sol,{{a2,b2,c2,A2,B2,C2}})⇒sol
+   IfEnd   
+   Return sol
+   Stop
+  IfEnd 
+
+
+ ElseIf sum({ck,Ck,bk})=3
+  Then
+
+  b×sin(C)/c⇒s
+  If s>1+err: Then:
+   Return nosol
+   Stop
+  IfEnd
+  If abs(s-1)<err: Then:
+   90⇒B
+   180-C-B⇒A
+   If A≤0:Then
+    Return nosol
+    Stop
+   IfEnd
+   c×sin(A)/sin(C)⇒a
+  Else
+   nosol⇒sol
+   sin⁻¹(s)⇒B
+   180-B⇒B2
+   180-C-B⇒A
+   If A>err: Then
+    c×sin(A)/sin(C)⇒a
+    {}⇒sol
+    augment(sol,{{a,b,c,A,B,C}})⇒sol
+   IfEnd
+   180-C-B2⇒A2
+   If A2>err: Then
+    c×sin(A2)/sin(B)⇒a2
+    augment(sol,{{a2,b2,c2,A2,B2,C2}})⇒sol
+   IfEnd   
+   Return sol
+   Stop
+  IfEnd 
+ IfEnd
+
+IfEnd
+
+{a,b,c,A,B,C}⇒sol
+Return sol
+Stop

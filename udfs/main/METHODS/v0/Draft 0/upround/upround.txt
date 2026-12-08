@@ -1,0 +1,1 @@
+dwround(a)+Logi4(a-dwround(a))

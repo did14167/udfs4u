@@ -1,0 +1,16 @@
+Local dydx,ix,iy,iter,xn,yn,h,mat,i,n,xₙ,yₙ
+
+SetDecimal
+listToMat({n,xₙ,yₙ})⇒mat
+'augment(mat,listToMat({0,ix,iy}))⇒mat
+
+ix⇒xn
+iy⇒yn
+
+For 0⇒i To iter
+yn+h×(dydx|𝒙=xn|𝒚=yn)⇒yn
+ix+i×h⇒xn
+augment(mat,listToMat({i,xn,yn}))⇒mat
+Next
+
+Return trn(mat)

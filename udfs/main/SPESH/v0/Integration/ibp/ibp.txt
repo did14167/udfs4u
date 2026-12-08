@@ -1,0 +1,12 @@
+Local f1,f2,iter,sign,D,I,i,mat,sig
+
+listToMat({sign,D,I})⇒mat
+
+For 1⇒i To iter
+diff(f1,𝒙)⇒f1
+∫(f2,𝒙)⇒f2
+-(-1)^i⇒sig
+augment(mat,listToMat({sig,f1,f2}))⇒mat
+Next
+
+Return trn(mat)

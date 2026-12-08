@@ -1,0 +1,26 @@
+Local aa,da,ab,db,la,lb,pa,pb,wer,rth,tq,sq
+
+aa+𝒕×da⇒la
+ab+s×db⇒lb
+
+matToList(la,1)⇒pa
+matToList(lb,1)⇒pb
+
+solve({prod(subList(pa,1,1))=prod(subList(pb,1,1)),prod(subList(pa,2,2))=prod(subList(pb,2,2))},{𝒕,s})⇒wer
+
+sublist(wer,1,1)⇒tq
+sublist(wer,2,2)⇒sq
+
+If prod(getRight(tq))=prod(getRight(sq))
+Then
+{"Collision"}⇒rth
+Else
+{"Intersection"}⇒rth
+IfEnd
+
+If (prod(subList(pa,3,3))|tq)-(prod(subList(pb,3,3))|sq)=0
+Then
+Return augment(augment(wer,{la|tq}),rth)
+Else
+Return "No Solution"
+IfEnd

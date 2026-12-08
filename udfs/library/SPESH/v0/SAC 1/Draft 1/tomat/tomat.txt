@@ -1,0 +1,15 @@
+Local ty,t1,ic,jc,kc
+
+GetType t1,ty
+
+If ty="EXPR"
+then
+t1|{i=1,j=0,k=0}⇒ic
+t1|{i=0,j=1,k=0}⇒jc
+t1|{i=0,j=0,k=1}⇒kc
+
+[[ic],[jc],[kc]]⇒t1
+
+Ifend
+
+Return t1

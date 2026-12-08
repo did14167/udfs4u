@@ -1,0 +1,131 @@
+Local tt2,gi,e1,s1,s2,s3,k1,k2,ghi,ppq,ppr,tut,rs,w,v,mnl,tt3
+
+
+GetType 𝒂,tt2
+
+If tt2="STR"
+Then
+
+StrSrc 𝒂,"|",gi
+StrLen 𝒂,len
+
+If gi>0
+Then
+
+StrLeft 𝒂,Logi5(gi-1),s1
+StrRight 𝒂,Logi5(len-gi),s2
+strToExp(𝒂)⇒e1
+ExpToStr e1,s3
+StrLen s3,ghi
+
+StrSrc s3,"x",k1
+
+ghi-k1⇒k2
+k1-1⇒k1
+
+
+StrRight s3,Logi5(k2),ppr
+StrLeft s3,Logi5(k1),ppq
+
+StrJoin ppq,"𝒙",s3
+StrJoin s3,ppr,s3
+
+
+GetType pfp,tut
+
+ If tut="EXPR"
+ Then
+ ucount(s2)⇒rs
+ ucount(s3)⇒w
+ 
+ ElseIf tut="STR"
+ Then
+  StrSrc pfp,"N",mnl
+  If mnl=0
+  Then
+  bi(s2)⇒rs
+  bi(s3)⇒w
+  Else
+  nor(s2)⇒rs
+  nor(s3)⇒w
+  IfEnd
+
+IfEnd
+
+
+w/rs⇒v
+
+Else
+
+GetType pfp,tut
+
+ If tut="EXPR"
+ Then
+ ucount(𝒂)⇒v
+ 
+ ElseIf tut="STR"
+ Then
+  StrSrc pfp,"N",mnl
+  If mnl=0
+  Then
+  bi(𝒂)⇒v
+  Else
+  nor(𝒂)⇒v
+  IfEnd
+ IfEnd
+
+IfEnd
+
+ElseIf tt2="NUM"
+Then
+ GetType pfp,tt3
+ If tt3="EXPR"
+ Then
+   If 𝒂=1
+   Then
+   ∫(𝒙×pp(𝒙),𝒙,dw,ab)⇒v
+   ElseIf 𝒂=2
+   Then
+   ∫(𝒙^2×pp(𝒙),𝒙,dw,ab)-(∫(𝒙×pp(𝒙),𝒙,dw,ab))^2⇒v
+   ElseIf 𝒂=3
+   Then
+   √(∫(𝒙^2×pp(𝒙),𝒙,dw,ab)-(∫(𝒙×pp(𝒙),𝒙,dw,ab))^2)⇒v
+   IfEnd
+ ElseIf tt3="STR"
+ Then
+  StrSrc pfp,"N",mnl
+  If mnl≠0
+  Then
+    If 𝒂=1
+   Then
+   dw⇒v
+   ElseIf 𝒂=2
+   Then
+   (ab)^2⇒v
+   ElseIf 𝒂=3
+   Then
+   (ab)⇒v
+   IfEnd
+  Else
+    If 𝒂=1
+    Then
+   dw×ab⇒v
+   ElseIf 𝒂=2
+   Then
+   dw×ab×(1-ab)⇒v
+   ElseIf 𝒂=3
+   Then
+   √(dw×ab×(1-ab))⇒v
+   IfEnd
+  IfEnd
+ 
+
+IfEnd
+  
+
+
+IfEnd
+
+DelVar t1,t2,n1,n2,len,m1,m2,q,i
+
+Return v

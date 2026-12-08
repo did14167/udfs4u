@@ -1,0 +1,33 @@
+Local pm,vv1,vv1p,vv2,vv2p,dp,diso,c1
+
+ExpToStr dim(aa1),c1
+
+If c1="{3,1}"
+Then
+listToMat(pt)⇒pm
+Else
+trn(listToMat(pt))⇒pm
+IfEnd
+
+pm-(aa1+𝒕×d1)⇒vv1
+
+dotp(vv1,[[i,j,k]])⇒vv1p
+
+dotp(vv1,d1)⇒dp
+
+sum(getright(solve(dotp(vv1,d1)=0,𝒕)))⇒tv
+
+vv1|𝒕=tv⇒vv2
+dotp(vv2,[[i,j,k]])⇒vv2p
+
+norm(vv2)⇒diso
+
+Return [[pv-r1(t),vv1p],[dproduct,dp],[t-value,tv],[v1,vv2p],[abs(v1),diso]]
+
+
+
+
+
+
+
+

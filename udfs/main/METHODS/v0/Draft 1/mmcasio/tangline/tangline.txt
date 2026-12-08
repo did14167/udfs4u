@@ -1,0 +1,8 @@
+Local fun1,var,p1,df1,f1p
+
+fun1|lim(y,y,var)=x⇒fun1
+
+diff(fun1,x,1)|x=p1⇒df1
+fun1|x=p1⇒f1p
+
+return [[f′o(p1),≫,df1],[fo(p1),≫,f1p],[y,≫,f′o(p1)(x-p1)+fo(p1)],[y,≫,tanline(fun1,x,p1)]]|lim(y,y,x)=var

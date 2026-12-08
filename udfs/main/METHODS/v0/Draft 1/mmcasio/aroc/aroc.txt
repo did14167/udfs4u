@@ -1,0 +1,10 @@
+Local epr,lb,ub,sta,stu,stl
+
+epr|lim(y,y,var)=x⇒epr
+
+epr|x=ub⇒stu
+epr|x=lb⇒stl
+
+simplify((stu-stl)/(ub-lb))⇒sta
+
+Return [[Rate,fo(ub),fo(lb)],[sta,stu,stl]]

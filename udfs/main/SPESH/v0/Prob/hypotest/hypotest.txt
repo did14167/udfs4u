@@ -1,0 +1,30 @@
+Local p,q,r,s,α,T,μ,σ,n,m
+SetDecimal
+
+σ/√(n)⇒s
+
+If T=1:
+Then:
+normCDf(-∞,m,s,μ)⇒p
+
+ElseIf T=2:
+Then:
+normCDf(m,∞,s,μ)⇒p
+
+ElseIf T=3:
+Then:
+If m<μ:
+Then:
+2×normCDf(-∞,m,s,μ)⇒p
+ElseIf m>μ:
+Then:
+2×normCDf(m,∞,s,μ)⇒p
+IfEnd
+IfEnd
+
+If p<α:
+Then:
+Return {p,Reject}
+Else:
+Return {p,Accept}
+IfEnd

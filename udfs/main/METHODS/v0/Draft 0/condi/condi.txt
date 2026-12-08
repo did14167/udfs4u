@@ -1,0 +1,130 @@
+Local 𝒂,𝒅,𝒆,𝒃,𝒄,𝒎,𝒑,𝒒,𝒖,pqq,pqi
+
+1⇒𝒎
+
+If lim(ℯ^(-x),x,-𝒅)=0 and lim(ℯ^(-x),x,-𝒃)=0
+
+Then
+
+
+If lim(ℯ^(-x),x,𝒄)≤lim(ℯ^(-x),x,𝒆)
+
+Then
+
+𝒅⇒𝒅
+𝒆⇒𝒆
+𝒃⇒𝒅
+𝒄⇒𝒆
+
+
+Else
+
+𝒅⇒𝒅
+𝒆⇒𝒆
+𝒃⇒𝒃
+𝒄⇒𝒄
+
+IfEnd
+
+ElseIf lim(ℯ^(-x),x,𝒆)=0  and lim(ℯ^(-x),x,𝒄)=0 
+
+Then
+
+If lim(ℯ^(-x),x,𝒃)≥lim(ℯ^(-x),x,𝒅)
+
+Then
+
+𝒅⇒𝒅
+𝒆⇒𝒆
+𝒃⇒𝒅
+𝒄⇒𝒆
+
+Else
+
+𝒅⇒𝒅
+𝒆⇒𝒆
+𝒃⇒𝒃
+𝒄⇒𝒄
+
+IfEnd
+
+Else
+
+If  𝒅≥𝒃 
+
+Then 
+
+𝒅⇒𝒃
+
+Else
+
+𝒃⇒𝒃
+
+IfEnd
+
+If 𝒄≥𝒆
+
+Then 
+
+𝒆⇒𝒄
+
+Else
+
+𝒄⇒𝒄
+
+IfEnd
+
+IfEnd
+
+GetType 𝒂,𝒎
+
+
+If 𝒎="LIST"
+
+Then
+
+normCDf(𝒃,𝒄,subList(𝒂,1,1),subList(𝒂,2,2))/normCDf(𝒅,𝒆,subList(𝒂,1,1),subList(𝒂,2,2))⇒𝒑
+
+Return 𝒑
+
+ElseIf 𝒎="MAT"
+
+Then 
+sum(matToList(𝒂,1))⇒pqq
+sum(matToList(𝒂,2))⇒pqi
+
+binomialCDf(𝒃,𝒄,pqq,pqi)/binomialCDf(𝒅,𝒆,pqq,pqi)⇒𝒑
+
+Return 𝒑
+
+Else
+
+
+∫(𝒂,𝒙,𝒃,𝒄)⇒𝒑
+
+∫(𝒂,𝒙,𝒅,𝒆)⇒𝒒
+
+
+Invalid⇒𝒖
+
+If 𝒑>1
+
+Then 
+
+Return 𝒖
+
+ElseIf 𝒒>1
+
+Then
+
+Return 𝒖
+
+Else
+
+Return 𝒑/𝒒
+
+IfEnd
+
+IfEnd
+
+

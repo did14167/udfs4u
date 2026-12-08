@@ -1,0 +1,1 @@
+solve({((b-μ)/(σ))=invNormCDf(a,1,0),((d-μ)/(σ))=invNormCDf(c,1,0)},{μ,σ})

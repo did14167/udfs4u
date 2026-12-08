@@ -1,0 +1,3 @@
+Local f,l,u
+
+Return ∫(√(1+diff(f,𝒙)^2),𝒙,l,u)

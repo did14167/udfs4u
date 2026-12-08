@@ -1,0 +1,15 @@
+Local circ,dcirc,sta,stb,stc,std,rad
+
+impDiff(circ,𝒙,𝒚)⇒dcirc
+
+solve(getRight(dcirc)=1)⇒sta
+
+solve(augment({circ},sta),{𝒙,𝒚})⇒stb
+
+getRight(stb)⇒stc
+
+subList(stc,1,1)+subList(stc,2,2)⇒std
+
+√(getRight(circ))⇒rad
+
+Return augment({rad},sublist(std/2,1,1))

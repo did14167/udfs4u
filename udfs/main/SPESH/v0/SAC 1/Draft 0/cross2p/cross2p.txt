@@ -1,0 +1,15 @@
+Local da,db,n,dalis,dblis,a1,a2,a3,b1,b2,b3
+
+crossP(da,db)⇒n
+
+matToList(da,1)⇒dalis
+matToList(db,1)⇒dblis
+
+listitem(dalis,1)⇒a1
+listitem(dalis,2)⇒a2
+listitem(dalis,3)⇒a3
+listitem(dblis,1)⇒b1
+listitem(dblis,2)⇒b2
+listitem(dblis,3)⇒b3
+
+Return {[[i,j,k],[a1,a2,a3],[b1,b2,b3]],n}

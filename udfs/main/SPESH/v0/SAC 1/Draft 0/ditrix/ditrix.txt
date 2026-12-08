@@ -1,0 +1,149 @@
+Local en,ep,sn,sp,ess,p1,ssd,ed,var,ecc,scc,sccp,p2,p3,p4,p5,rrs,rsj,frs,srf,gh,pon,nop,fff,pff,pi,pf,ffr,ned,edn,fed
+ClrText
+
+sum(getLeft({dri}))⇒var
+ExpToStr var,var
+sum(getRight({dri}))⇒dri
+
+If ecc=1
+Then
+""⇒scc
+""⇒sccp
+Else
+ExpToStr ecc,scc
+ExpToStr (ecc)^2,sccp
+IfEnd
+
+
+If var="y"
+Then
+(𝒙-n)^2⇒en
+(𝒚-p)^2⇒ep
+(𝒚-dri)^2⇒ed
+
+Else
+(𝒙-n)^2⇒ep
+(𝒚-p)^2⇒en
+(𝒙-dri)^2⇒ed
+IfEnd
+
+
+ExpToStr en,sn
+ExpToStr ep,sp
+ExpToStr ed,ssd
+
+StrJoin "√(",sn,p1
+StrJoin p1,"+",p1
+StrJoin p1,sp,p1
+StrJoin p1,")",p1
+StrJoin p1,"=",p1
+StrJoin p1,scc,p1
+StrJoin p1,"√(",p1
+StrJoin p1,ssd,p1
+StrJoin p1,")",p1
+
+Print p1
+Print " "
+
+StrJoin sn,"+",p2
+StrJoin p2,sp,p2
+StrJoin p2,"=",p2
+
+
+
+StrJoin p2,sccp,p2
+StrJoin p2,ssd,p2
+
+Print p2
+Print " "
+
+If var="y"
+
+Then
+completesqr(expand(ed×(ecc)^2-ep),𝒚)⇒rrs
+
+Else
+completesqr(expand(ed×(ecc)^2-ep),𝒙)⇒rrs
+IfEnd
+
+
+ExpToStr rrs,rsj
+
+StrJoin sn,"=",p3
+StrJoin p3,rsj,p3
+
+Print p3
+Print " "
+
+If ecc≠1
+Then
+
+If var="y"
+Then
+rrs|solve(diff(rrs,𝒚)=0,𝒚)⇒frs
+Else
+rrs|solve(diff(rrs,𝒙)=0,𝒙)⇒frs
+IfEnd
+
+
+ExpToStr frs,srf
+
+rrs-frs⇒pon
+
+en-pon⇒nop
+
+ExpToStr nop,nop
+
+StrJoin nop,"=",p4
+StrJoin p4,srf,p4
+
+Print p4
+Print " "
+
+en/frs⇒ned
+pon/frs⇒edn
+
+ned-edn⇒fff
+ExpToStr fff,pff
+
+StrJoin pff,"=",p5
+StrJoin p5,"1",p5
+
+Print p5
+Print " "
+
+strToExp(p5)⇒pi
+
+Return pi
+
+Else
+If var="y"
+Then
+sum(getRight(solve(rrs=gh,𝒚)))|gh=en⇒ffs
+Else
+sum(getRight(solve(rrs=gh,𝒙)))|gh=en⇒ffs
+IfEnd
+
+simplify(ffs)⇒ffs
+
+ExpToStr ffs,ffr
+
+
+If var="y"
+Then
+StrJoin "𝒚","=",pf
+StrJoin pf,ffr,pf
+Else
+StrJoin "𝒙","=",pf
+StrJoin pf,ffr,pf
+IfEnd
+
+
+Print pf
+Print " "
+
+strToExp(pf)⇒fed
+
+Return fed
+IfEnd
+

@@ -1,0 +1,36 @@
+Local n1,k1,n2,k2,u,v,a,b,fm,d,xc1,yc1,zc1,tx,ty,tz,v1,v2,v3,dv1,dv2,dv3
+
+crossp(n1,n2)⇒d
+
+n1⇒v1
+n2⇒v2
+d⇒v3
+
+dim(v1)⇒dv1
+ExpToStr dv1,dv1
+if dv1= "{3,1}"
+then
+trn(v1)⇒v1
+ifend
+
+
+dim(v2)⇒dv2
+ExpToStr dv2,dv2
+if dv2= "{3,1}"
+then
+trn(v2)⇒v2
+ifend
+
+dim(v3)⇒dv3
+ExpToStr dv3,dv3
+if dv3= "{3,1}"
+then
+trn(v3)⇒v3
+ifend
+
+
+rref(trn(augment(augment(trn(augment(v1,[k1])),trn(augment(v2,[k2]))),trn(augment(v3,[0])))))⇒fm
+
+
+
+Return trn(submat(fm,1,4,3,4))+t×d

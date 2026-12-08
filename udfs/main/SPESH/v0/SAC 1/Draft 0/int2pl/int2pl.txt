@@ -1,0 +1,11 @@
+Local n1,k1,n2,k2,u,v,a,b
+
+getRight(solve({dotP(n1,[[𝒙],[𝒚],[𝒛]])=k1,dotP(n2,[[𝒙],[𝒚],[𝒛]])=k2}|𝒛=0,{𝒙,𝒚,𝒛}))⇒u
+
+getRight(solve({dotP(n1,[[𝒙],[𝒚],[𝒛]])=k1,dotP(n2,[[𝒙],[𝒚],[𝒛]])=k2}|𝒛=1,{𝒙,𝒚,𝒛}))⇒v
+
+listToMat(u|𝒛=0)⇒a
+listToMat(v|𝒛=1)⇒b
+
+Return a+𝒕(b-a)
+

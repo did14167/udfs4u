@@ -1,0 +1,6 @@
+Local n1,n2,p,q
+
+abs(dotP(n1,n2))⇒p
+norm(n1)×norm(n2)⇒q
+
+Return θ=cos⁻¹(p/q)

@@ -1,0 +1,7 @@
+Local ka,kb,n1,mn,diso
+
+norm(n1)⇒mn
+
+abs((ka-kb)/mn)⇒diso
+
+Return [[abs(n),mn],[dis,diso]]

@@ -1,0 +1,8 @@
+Local express,lb,ub,sta,stb,stc,std
+
+∫(express,𝒙,lb,ub)⇒sta
+∫(express,𝒙)⇒stb
+stb|𝒙=lb⇒std
+stb|𝒙=ub⇒stc
+
+Return listToMat({Rate,Expre,Upper,Lower},{sta,stb,stc,std})

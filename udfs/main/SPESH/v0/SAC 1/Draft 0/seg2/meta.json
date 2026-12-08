@@ -1,0 +1,14 @@
+{
+  "name": "seg2",
+  "category": "main",
+  "wace_topic": "SPESH/v0/SAC 1/Draft 0",
+  "owner": "did14167",
+  "dependencies": [
+    "listitem"
+  ],
+  "status": "finished",
+  "qa_verified": false,
+  "approved": true,
+  "lifecycle": "active",
+  "last_updated": "2026-12-08"
+}

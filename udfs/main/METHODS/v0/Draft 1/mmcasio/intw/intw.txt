@@ -1,0 +1,41 @@
+Local astr,lstr,ustr,str,aistr,listr,uistr
+ClrText
+
+ExpToStr a,astr
+ExpToStr l,lstr
+ExpToStr u,ustr
+ExpToStr ∫(a),aistr
+ExpToStr ∫(a)|𝒙=l,listr
+ExpToStr ∫(a)|𝒙=u,uistr
+
+
+StrJoin "=∫(",astr,str
+StrJoin str,",𝒙,",str
+StrJoin str,lstr,str
+StrJoin str,",",str
+StrJoin str,ustr,str
+StrJoin str,")",str
+
+Print str
+
+StrJoin "=[",aistr,str
+StrJoin str,"](",str
+StrJoin str,lstr,str
+StrJoin str,",",str
+StrJoin str,ustr,str
+StrJoin str,")",str
+
+Print str
+
+StrJoin "=[(",uistr,str
+StrJoin str,")-(",str
+StrJoin str,listr,str
+StrJoin str,")]",str
+
+Print str
+
+ExpToStr ∫(a,𝒙,l,u),aistr
+StrJoin "=",aistr,str
+
+Print str
+Return ∫(a,𝒙,l,u)

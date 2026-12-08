@@ -1,0 +1,3 @@
+Local f,l,u
+
+Return 𝜋×∫(f^2,𝒙,l,u)

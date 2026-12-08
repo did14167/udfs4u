@@ -1,0 +1,22 @@
+Local 𝒂,𝒃,𝒄,𝒑,𝒕,𝒎,i
+
+{}⇒𝒑
+
+{}⇒𝒕
+
+0⇒i
+
+While i≤𝒄
+
+augment(𝒑,{nCr(𝒂,i)∙nCr(𝒃,𝒄-i)/nCr(𝒂+𝒃,𝒄)})⇒𝒑
+
+augment(𝒕,{i})⇒𝒕
+
+i+1⇒i
+
+WhileEnd
+
+trn(listToMat(𝒕,𝒑))⇒𝒎
+
+Return 𝒎
+

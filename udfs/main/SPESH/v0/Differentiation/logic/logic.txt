@@ -1,0 +1,36 @@
+Local dpop,itim,ipop,sta,stb,stc,kst,rst,std,pop,d2pop,tim1,swi,maxor
+
+SetReal
+SetStandard
+
+ExpToStr -dpop,sta
+StrSrc sta,"/",stb
+If stb=0
+Then
+1⇒kst
+Else
+StrSrc sta,"-",stc
+StrMid sta,stb+1,std,stc-stb-1
+strToExp(std)⇒kst
+IfEnd
+
+simplify(dpop/(𝒙-(𝒙^2)/kst))⇒rst
+
+simplify((kst×ipop×ℯ^(rst×𝒕))/(kst+ipop×(ℯ^(rst×𝒕)-1)))⇒pop
+
+simplify(diff(dpop,𝒙)×dpop)⇒d2pop
+
+simplify(ln((kst-ipop)/ipop)/rst)⇒tim1
+
+dpop|𝒙=kst/2⇒maxor
+
+If swi=1
+Then
+Return listToMat({P,MaxPop},{pop|𝒙=P,kst})
+ElseIf swi=2
+Then
+Return listToMat({d2P/dt2},{d2pop|𝒙=P})
+ElseIf swi=3
+Then
+Return listToMat({MaxRate,t,P},{maxor,tim1,kst/2})
+IfEnd

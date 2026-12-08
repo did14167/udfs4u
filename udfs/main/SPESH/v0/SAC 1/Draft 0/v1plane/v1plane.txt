@@ -1,0 +1,9 @@
+Local a,b,c,n,p,q,r
+
+b-a⇒p
+c-a⇒q
+
+crossP(p,q)⇒n
+
+Return {n,rFactor(dotP([[𝒙],[𝒚],[𝒛]],n))=dotP(a,n),{a,s×p,t×q}}
+

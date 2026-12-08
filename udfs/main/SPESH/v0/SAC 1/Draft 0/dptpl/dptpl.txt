@@ -1,0 +1,11 @@
+Local ka,n,P,Q,Qa,PQ,nsw
+
+getRight(solve(dotP(n,[[0],[0],[𝒛]])=ka,𝒛))⇒Q
+
+listToMat(augment({0,0},Q))⇒Qa
+
+Qa-P⇒PQ
+
+dotP(PQ,unitV(n))⇒nsw
+
+Return abs(nsw)
