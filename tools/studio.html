@@ -1,0 +1,1246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UDFS4U Casio IDE</title>
+  <style>
+    :root {
+      --bg: #0b0714;
+      --panel: #130d24;
+      --panel-2: #1e1538;
+      --border: #36275e;
+      --text: #f5f3ff;
+      --muted: #a699c4;
+      --purple: #a855f7;
+      --purple-deep: #7e22ce;
+      --orange: #f97316;
+      --orange-deep: #ea580c;
+      --ok: #34d399;
+      --warn: #fbbf24;
+      --err: #fb7185;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; height: 100vh; display: flex; flex-direction: column;
+      background: var(--bg); color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      overflow: hidden;
+    }
+
+    /* HEADER */
+    header {
+      min-height: 50px; padding: 6px 14px;
+      background: linear-gradient(90deg, #150d29 0%, #1d1136 65%, #271528 100%);
+      border-bottom: 1px solid var(--border);
+      display: flex; flex-wrap: wrap; align-items: center; gap: 7px; flex-shrink: 0;
+    }
+    .brand { display: flex; align-items: center; gap: 8px; margin-right: 4px; }
+    .brand-badge {
+      background: linear-gradient(135deg, var(--purple), var(--orange));
+      color: #fff; font-weight: 800; font-size: 0.72rem; padding: 3px 7px; border-radius: 5px;
+    }
+    .brand h1 {
+      margin: 0; font-size: 0.94rem; font-weight: 700;
+      background: linear-gradient(90deg, #e9d5ff, #fed7aa);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .view-switch {
+      display: flex; background: var(--bg); border: 1px solid var(--border); border-radius: 7px; padding: 2px; gap: 2px;
+    }
+    .view-btn { border: none; background: transparent; padding: 4px 10px; font-size: 0.78rem; border-radius: 5px; color: var(--muted); }
+    .view-btn.active { background: linear-gradient(135deg, var(--purple-deep), var(--purple)); color: #fff; font-weight: 600; }
+
+    .git-pill {
+      display: flex; align-items: center; gap: 6px; padding: 3px 8px; border-radius: 6px;
+      background: rgba(168,85,247,0.1); border: 1px solid var(--border); font-size: 0.75rem; color: #e9d5ff;
+    }
+    .git-dirty { color: var(--orange); font-weight: 700; }
+
+    .meta-group { display: flex; align-items: center; gap: 5px; font-size: 0.77rem; color: var(--muted); }
+    input, select, textarea {
+      background: var(--bg); color: var(--text); border: 1px solid var(--border);
+      border-radius: 6px; padding: 4px 7px; font-size: 0.81rem; font-family: inherit;
+    }
+    input:focus, select:focus { outline: none; border-color: var(--purple); }
+    button {
+      background: var(--panel-2); color: var(--text); border: 1px solid var(--border);
+      border-radius: 6px; padding: 5px 9px; font-size: 0.78rem; font-weight: 500;
+      cursor: pointer; white-space: nowrap; transition: 0.12s ease;
+    }
+    button:hover { border-color: var(--purple); background: #291c4b; }
+    button.btn-purple { background: linear-gradient(135deg, var(--purple-deep), var(--purple)); border-color: var(--purple); color: #fff; font-weight: 600; }
+    button.btn-orange { background: linear-gradient(135deg, var(--orange-deep), var(--orange)); border-color: var(--orange); color: #fff; font-weight: 600; }
+    button.btn-purple:hover, button.btn-orange:hover { filter: brightness(1.1); }
+    .spacer { flex: 1; }
+    .hidden { display: none !important; }
+
+    /* IDE LAYOUT */
+    .ide-grid { flex: 1; display: grid; grid-template-columns: 245px 1fr 410px; min-height: 0; }
+    aside, .right-pane { background: var(--panel); display: flex; flex-direction: column; min-height: 0; overflow-y: auto; }
+    aside { border-right: 1px solid var(--border); }
+    .right-pane { border-left: 1px solid var(--border); }
+
+    .sec-head {
+      padding: 8px 12px; font-size: 0.72rem; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.06em; color: var(--muted); border-bottom: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center;
+      background: rgba(168,85,247,0.06);
+    }
+    .folder-group {
+      padding: 8px 10px 3px; font-size: 0.7rem; font-weight: 700; color: #fdba74;
+      text-transform: uppercase; letter-spacing: 0.03em; word-break: break-word;
+    }
+    .file-item {
+      margin: 2px 6px; padding: 5px 8px; border-radius: 6px; font-size: 0.82rem; cursor: pointer;
+      display: flex; align-items: center; gap: 6px; border: 1px solid transparent;
+    }
+    .file-item:hover { background: var(--panel-2); }
+    .file-item.active { background: rgba(168,85,247,0.18); border-color: rgba(168,85,247,0.55); }
+    .file-name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .icon-btn { padding: 1px 5px; font-size: 0.74rem; background: transparent; border-color: transparent; color: var(--muted); }
+    .icon-btn:hover { color: var(--err); background: rgba(251,113,133,0.12); border-color: rgba(251,113,133,0.35); }
+
+    /* TABS + EDITOR */
+    .editor-pane { display: flex; flex-direction: column; min-height: 0; background: var(--bg); }
+    .tabs-bar {
+      display: flex; align-items: center; overflow-x: auto; background: #0e091b;
+      border-bottom: 1px solid var(--border); min-height: 34px; flex-shrink: 0;
+    }
+    .ed-tab {
+      display: flex; align-items: center; gap: 6px; padding: 6px 11px; font-size: 0.79rem;
+      color: var(--muted); border-right: 1px solid var(--border); cursor: pointer;
+      user-select: none; border-top: 2px solid transparent; white-space: nowrap;
+    }
+    .ed-tab:hover { background: var(--panel); color: var(--text); }
+    .ed-tab.active { background: var(--bg); color: var(--text); border-top-color: var(--orange); }
+    .ed-tab .tab-fol { font-size: 0.68rem; color: #c4b5fd; opacity: 0.85; }
+    .ed-tab .dirty { color: var(--orange); font-weight: 700; }
+    .ed-tab .tab-close { font-size: 0.76rem; padding: 0 4px; border-radius: 4px; color: var(--muted); }
+    .ed-tab .tab-close:hover { background: rgba(251,113,133,0.2); color: var(--err); }
+
+    .toolbar-row {
+      padding: 5px 10px; background: var(--panel); border-bottom: 1px solid var(--border);
+      display: flex; flex-wrap: wrap; gap: 4px; align-items: center;
+    }
+    .bar-lbl { font-size: 0.69rem; color: var(--muted); font-weight: 700; text-transform: uppercase; margin-right: 3px; }
+    .sym-btn { padding: 2px 6px; font-family: "Cambria Math", "Consolas", monospace; font-size: 0.83rem; background: var(--bg); }
+    .snip-btn { padding: 2px 7px; font-size: 0.72rem; color: #fed7aa; border-color: rgba(249,115,22,0.35); background: rgba(249,115,22,0.09); }
+
+    .editor-wrap { flex: 1; display: flex; min-height: 0; position: relative; }
+    #lineNumbers {
+      width: 44px; padding: 12px 6px; background: #0e091a; color: #6c5a94;
+      font-family: "Consolas", "Fira Code", monospace; font-size: 13px; line-height: 1.55;
+      text-align: right; user-select: none; overflow: hidden; border-right: 1px solid var(--border); white-space: pre;
+    }
+    #editor {
+      flex: 1; border: none; border-radius: 0; padding: 12px; resize: none;
+      font-family: "Consolas", "Fira Code", monospace; font-size: 13.5px; line-height: 1.55;
+      outline: none; background: var(--bg); color: var(--text); tab-size: 2; white-space: pre; overflow: auto;
+    }
+    .status-footer {
+      padding: 4px 12px; font-size: 0.73rem; color: var(--muted);
+      background: linear-gradient(90deg, #160e2a, #211229);
+      border-top: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center;
+    }
+
+    /* RIGHT INSPECTOR */
+    .pane-block { padding: 10px 12px; border-bottom: 1px solid var(--border); }
+    .pane-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 7px; }
+    .pane-head h3 { margin: 0; font-size: 0.75rem; color: #d8b4fe; text-transform: uppercase; letter-spacing: 0.05em; }
+    .msg { font-size: 0.79rem; padding: 5px 8px; border-radius: 6px; margin-bottom: 4px; word-break: break-word; }
+    .msg.err  { background: rgba(251,113,133,0.12); border-left: 3px solid var(--err); color: #fecdd3; }
+    .msg.warn { background: rgba(251,191,36,0.12); border-left: 3px solid var(--warn); color: #fde68a; }
+    .msg.ok   { background: rgba(52,211,153,0.12); border-left: 3px solid var(--ok); color: #a7f3d0; }
+    .msg.info { background: rgba(168,85,247,0.14); border-left: 3px solid var(--purple); color: #e9d5ff; }
+
+    .kv-row { display: grid; grid-template-columns: 70px 1fr 68px 26px; gap: 5px; margin-bottom: 5px; align-items: center; }
+    .kv-label { font-family: monospace; font-size: 0.83rem; color: #fdba74; overflow: hidden; text-overflow: ellipsis; }
+    .dismiss-btn { padding: 3px 6px; font-size: 0.74rem; color: var(--muted); text-align: center; }
+    .dismiss-btn:hover { color: var(--warn); border-color: var(--warn); }
+
+    .sub-row {
+      display: flex; flex-direction: column; gap: 5px; margin-bottom: 6px; padding: 7px 8px;
+      background: var(--bg); border: 1px solid var(--border); border-radius: 6px;
+    }
+    .sub-top { display: flex; justify-content: space-between; align-items: center; font-size: 0.8rem; }
+    .console-box {
+      background: #07040d; border: 1px solid var(--border); border-radius: 6px; padding: 9px;
+      font-family: "Consolas", monospace; font-size: 0.8rem; min-height: 70px; max-height: 165px;
+      overflow: auto; white-space: pre-wrap;
+    }
+    .compiled-box {
+      margin-top: 6px; background: #090512; border: 1px dashed var(--border); border-radius: 6px;
+      padding: 8px; font-family: monospace; font-size: 0.75rem; color: #c4b5fd; white-space: pre-wrap; max-height: 145px; overflow: auto;
+    }
+
+    /* INVENTORY DASHBOARD VIEW */
+    .inv-wrap { flex: 1; overflow-y: auto; padding: 18px 22px 60px; display: flex; flex-direction: column; gap: 14px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 10px; }
+    .kpi-card { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 11px 14px; }
+    .kpi-lbl { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+    .kpi-val { font-size: 1.45rem; font-weight: 800; margin-top: 3px; color: #f5f3ff; }
+    .kpi-card.highlight { border-color: rgba(249,115,22,0.55); background: linear-gradient(135deg, #1b1130, #271525); }
+    .kpi-card.highlight .kpi-val { color: #fb923c; }
+
+    .inv-toolbar {
+      display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+      background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px;
+    }
+    .inv-table-wrap { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; overflow-x: auto; }
+    table.inv-table { width: 100%; border-collapse: collapse; font-size: 0.8rem; min-width: 1120px; }
+    .inv-table th, .inv-table td { padding: 8px 9px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: middle; }
+    .inv-table th { background: rgba(168,85,247,0.08); color: var(--muted); font-size: 0.71rem; text-transform: uppercase; letter-spacing: 0.04em; }
+    .inv-table tr:hover { background: rgba(255,255,255,0.02); }
+    .udf-link { color: #e9d5ff; font-weight: 700; cursor: pointer; text-decoration: underline; text-decoration-color: rgba(168,85,247,0.5); }
+    .udf-link:hover { color: var(--orange); }
+
+    .pill { display: inline-block; font-size: 0.69rem; padding: 2px 6px; border-radius: 4px; font-weight: 600; margin-right: 3px; }
+    .pill-ok { background: rgba(52,211,153,0.16); color: var(--ok); border: 1px solid rgba(52,211,153,0.35); }
+    .pill-miss { background: rgba(148,163,184,0.1); color: var(--muted); border: 1px solid var(--border); }
+    .pill-ready { background: rgba(249,115,22,0.2); color: #fdba74; border: 1px solid rgba(249,115,22,0.5); }
+
+    .sel-compact { padding: 3px 5px; font-size: 0.76rem; border-radius: 5px; }
+    .sel-good { border-color: rgba(52,211,153,0.5); color: #a7f3d0; }
+    .sel-warn { border-color: rgba(251,191,36,0.45); color: #fde68a; }
+    .sel-muted { border-color: var(--border); color: var(--muted); }
+
+    /* MODALS & TOAST */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(6,3,12,0.78); backdrop-filter: blur(4px);
+      display: none; align-items: center; justify-content: center; z-index: 100; padding: 20px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
+      max-width: 920px; width: 100%; max-height: 86vh; display: flex; flex-direction: column; overflow: hidden;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.65);
+    }
+    .modal-head {
+      padding: 11px 16px; border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      background: linear-gradient(90deg, #1b1134, #281529);
+    }
+    .modal-body { padding: 14px 16px; overflow-y: auto; flex: 1; }
+
+    .cat-pills { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 10px; }
+    .cat-pill { padding: 3px 9px; font-size: 0.74rem; border-radius: 999px; }
+    .cat-pill.active { background: var(--purple); border-color: var(--purple); color: #fff; }
+    .cat-table { width: 100%; border-collapse: collapse; font-size: 0.81rem; }
+    .cat-table th, .cat-table td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    .cat-table th { color: var(--muted); font-size: 0.72rem; text-transform: uppercase; }
+    .snip-input { width: 84px; font-family: monospace; color: #fdba74; }
+
+    /* CASIO CLASSPAD MOCK SCREEN */
+    .cp-shell {
+      width: 360px; max-width: 95vw; background: #d4d0c8; color: #111;
+      border-radius: 10px; border: 3px solid #2b2440; overflow: hidden;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.75); font-family: "Segoe UI", Tahoma, sans-serif;
+    }
+    .cp-menubar {
+      background: #ece9d8; border-bottom: 1px solid #aba89c; padding: 4px 8px;
+      display: flex; align-items: center; justify-content: space-between; font-size: 0.78rem; color: #111;
+    }
+    .cp-menubar span { margin-right: 10px; }
+    .cp-toolbar { background: #f3f1e6; border-bottom: 1px solid #c7c3b5; padding: 3px 8px; font-size: 0.72rem; color: #444; display: flex; gap: 10px; }
+    .cp-screen-body { position: relative; background: #fff; min-height: 360px; max-height: 460px; display: flex; flex-direction: column; overflow: hidden; }
+    .cp-top-subbar { background: #ece9d8; border-bottom: 1px solid #aba89c; padding: 2px 8px; font-size: 0.74rem; display: flex; justify-content: space-between; align-items: center; }
+    .cp-top-pane {
+      background: #fff; border-bottom: 3px solid #6b9ec7; padding: 10px 12px;
+      min-height: 115px; max-height: 185px; overflow-y: auto; font-family: "Consolas", serif; font-size: 0.92rem; color: #000;
+    }
+    .cp-main-pane { flex: 1; padding: 12px 14px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; font-family: "Cambria Math", "Times New Roman", serif; font-size: 1rem; color: #000; }
+    .cp-call { text-align: left; font-family: "Consolas", monospace; font-size: 0.9rem; color: #111; }
+    .cp-res { align-self: flex-end; text-align: right; font-size: 1.05rem; }
+    .cp-matrix { display: inline-grid; gap: 5px 14px; padding: 4px 10px; border-left: 2px solid #111; border-right: 2px solid #111; }
+    .cp-mat-cell { text-align: center; white-space: nowrap; }
+    .cp-dialog-overlay { position: absolute; inset: 0; background: rgba(0,0,0,0.25); display: flex; align-items: center; justify-content: center; padding: 16px; }
+    .cp-dialog { width: 280px; background: #fff; border: 2px solid #444; box-shadow: 0 8px 24px rgba(0,0,0,0.4); }
+    .cp-dialog-title { background: #555; color: #fff; padding: 4px 8px; font-size: 0.85rem; min-height: 24px; font-family: "Consolas", monospace; }
+    .cp-dialog-body { padding: 14px 12px 24px; font-family: "Consolas", monospace; font-size: 0.92rem; color: #000; min-height: 74px; }
+    .cp-dialog-btns { background: #ece9d8; padding: 8px; display: flex; justify-content: center; gap: 16px; border-top: 1px solid #ccc; }
+    .cp-dialog-btns button { background: #e3e1d8; color: #111; border: 1px solid #777; border-radius: 3px; padding: 3px 18px; font-size: 0.8rem; }
+
+    #toast {
+      position: fixed; right: 18px; bottom: 18px; z-index: 200;
+      background: var(--panel-2); border: 1px solid var(--purple); color: var(--text);
+      padding: 9px 14px; border-radius: 8px; font-size: 0.82rem; box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+      display: none; max-width: 380px; white-space: pre-wrap;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <span class="brand-badge">UDFS4U</span>
+    <h1>UDFS4U Casio IDE</h1>
+  </div>
+
+  <div class="view-switch">
+    <button id="btnViewIde" class="view-btn active" onclick="switchView('ide')">&lt;/&gt; Code IDE</button>
+    <button id="btnViewInv" class="view-btn" onclick="switchView('inv')">📊 Inventory</button>
+  </div>
+
+  <div class="git-pill" id="gitPill">Git: checking...</div>
+  <button onclick="gitPull()" title="Pull latest changes from GitHub">🔄 Pull</button>
+  <button class="btn-orange" onclick="gitPush()" title="Commit & push changes to GitHub">⬆ Push</button>
+
+  <div id="ideHeaderControls" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+    <div class="meta-group">
+      <span>Name:</span>
+      <input id="varName" value="" maxlength="8" style="width:76px;" />
+      <span>Folder:</span>
+      <input id="folName" value="main" maxlength="8" style="width:68px;" />
+    </div>
+    <button onclick="saveCurrent()" title="Ctrl+S">💾 Save</button>
+    <button class="btn-orange" onclick="runCode()" title="Ctrl+Enter">▶ Run</button>
+    <button onclick="openCatalogModal()">⚡ Functions</button>
+    <button class="btn-purple" onclick="exportXcp(false)">⬇ .xcp</button>
+    <button onclick="exportXcp(true)" title="Export program + subprograms">📦 Bundle</button>
+    <button onclick="document.getElementById('xcpImport').click()">📂 Unpack</button>
+    <input type="file" id="xcpImport" accept=".xcp" style="display:none" onchange="importXcp(event)" />
+  </div>
+
+  <div class="spacer"></div>
+  <span id="sympyBadge" style="font-size:0.72rem;color:var(--muted);"></span>
+</header>
+
+<!-- VIEW 1: CODE IDE -->
+<div id="viewIde" class="ide-grid">
+  <aside>
+    <div class="sec-head">
+      <span>UDFs Explorer</span>
+      <button class="btn-purple" onclick="newFile()" style="padding:2px 8px;font-size:0.72rem;">+ New</button>
+    </div>
+    <div id="fileList" style="padding-bottom:18px;"></div>
+  </aside>
+
+  <section class="editor-pane">
+    <div class="tabs-bar" id="tabsBar"></div>
+
+    <div class="toolbar-row">
+      <span class="bar-lbl">Math:</span>
+      <button class="sym-btn" onclick="insertText('⇒')">⇒</button>
+      <button class="sym-btn" onclick="insertText('×')">×</button>
+      <button class="sym-btn" onclick="insertText('÷')">÷</button>
+      <button class="sym-btn" onclick="insertText('≠')">≠</button>
+      <button class="sym-btn" onclick="insertText('≤')">≤</button>
+      <button class="sym-btn" onclick="insertText('≥')">≥</button>
+      <button class="sym-btn" onclick="insertText('√(')">√(</button>
+      <button class="sym-btn" onclick="insertText('∫(')">∫(</button>
+      <button class="sym-btn" onclick="insertText('𝜋')">𝜋</button>
+      <button class="sym-btn" onclick="insertText('ℯ')">ℯ</button>
+      <button class="sym-btn" onclick="insertText('𝒂')">𝒂</button>
+      <button class="sym-btn" onclick="insertText('𝒙')">𝒙</button>
+
+      <span class="bar-lbl" style="margin-left:6px;">Blocks:</span>
+      <button class="snip-btn" onclick="insertText('If cond\nThen\n  \nIfEnd\n')">If/End</button>
+      <button class="snip-btn" onclick="insertText('For 1⇒i To n\n  \nNext\n')">For/Next</button>
+      <button class="snip-btn" onclick="insertText('mprint(col1,col2)\n')">mprint</button>
+      <button class="snip-btn" onclick="insertText('fx|lim(y,y,var)=x⇒fx\n')">VarSwap</button>
+      <button class="snip-btn" onclick="insertText('StrSrc s1,&quot;|&quot;,pos\n')">StrSrc</button>
+      <button class="snip-btn" onclick="insertText('Local res\n\nReturn res\n')">Local/Ret</button>
+    </div>
+
+    <div class="editor-wrap">
+      <div id="lineNumbers">1</div>
+      <textarea id="editor" spellcheck="false" placeholder="Select a UDF on the left (+ New) or type \int, \sqr, \ass, \mpr, \vsw..."></textarea>
+    </div>
+
+    <div class="status-footer">
+      <span id="statusLeft">No file open</span>
+      <span>Snippets: <code>\int</code> <code>\sqr</code> <code>\ass</code> <code>\mpr</code> <code>\vsw</code> &nbsp;|&nbsp; <span id="cursorStats">0 chars</span></span>
+    </div>
+  </section>
+
+  <section class="right-pane">
+    <div class="pane-block">
+      <div class="pane-head">
+        <h3>1. Handbook Linter & Scope</h3>
+        <button style="padding:2px 7px;font-size:0.71rem;" onclick="toggleCompiledPreview()">View .xcp Code</button>
+      </div>
+      <div id="lintBox"></div>
+      <div id="compiledPreviewBox" class="compiled-box" style="display:none;"></div>
+    </div>
+
+    <div class="pane-block">
+      <div class="pane-head">
+        <h3>2. Test Inputs / Globals</h3>
+        <button id="restoreDismissedBtn" style="padding:2px 7px;font-size:0.71rem;display:none;" onclick="restoreDismissed()">Restore</button>
+      </div>
+      <div id="inputsBox"><span style="font-size:0.78rem;color:var(--muted);">No external inputs detected.</span></div>
+      <div style="display:flex;gap:6px;margin-top:6px;">
+        <input id="customVarName" placeholder="Add var (e.g. 𝒂)" style="width:115px;" />
+        <button onclick="addCustomInput()">+ Add</button>
+      </div>
+    </div>
+
+    <div class="pane-block">
+      <div class="pane-head"><h3>3. Subprograms & Mocks</h3></div>
+      <div id="subsBox"><span style="font-size:0.78rem;color:var(--muted);">No subprogram calls detected.</span></div>
+    </div>
+
+    <div class="pane-block">
+      <div class="pane-head">
+        <h3>4. Engine Output</h3>
+        <button id="openScreenBtn" class="btn-orange" style="padding:2px 8px;font-size:0.72rem;display:none;" onclick="openCasioScreen()">📱 ClassPad Screen</button>
+      </div>
+      <div class="console-box" id="consoleBox">Press Ctrl+Enter or click ▶ Run.</div>
+    </div>
+  </section>
+</div>
+
+<!-- VIEW 2: INVENTORY DASHBOARD -->
+<div id="viewInventory" class="inv-wrap hidden">
+  <div class="kpi-grid" id="invKpis"></div>
+
+  <div class="inv-toolbar">
+    <input id="invSearch" placeholder="Search UDF, owner, topic, notes..." style="flex:1;min-width:190px;" oninput="renderInventory()" />
+    <select id="invFilter" onchange="renderInventory()">
+      <option value="all">All UDFs</option>
+      <option value="ready">Ready to Sell Only</option>
+      <option value="needs_qa">Awaiting QA Verification</option>
+      <option value="needs_approval">Awaiting Approval</option>
+      <option value="working">Currently Working</option>
+      <option value="idle">Idle</option>
+      <option value="retired">Retired</option>
+    </select>
+    <button class="btn-purple" onclick="newFile()">+ New UDF</button>
+    <button onclick="buildAllTextXcp()">🔨 Build All Text .xcp</button>
+    <button class="btn-orange" onclick="exportApprovedRelease()">📦 Export Approved Release (.zip)</button>
+    <button onclick="exportInventoryCsv()">📄 Export CSV</button>
+  </div>
+
+  <div class="inv-table-wrap">
+    <table class="inv-table">
+      <thead>
+        <tr>
+          <th>UDF & Topic</th>
+          <th>Owner</th>
+          <th>Progress</th>
+          <th>QA Verification</th>
+          <th>Approval</th>
+          <th>Lifecycle</th>
+          <th>Dev Activity</th>
+          <th>Updated</th>
+          <th>Files (.txt / .xcp)</th>
+          <th>Notes</th>
+        </tr>
+      </thead>
+      <tbody id="invBody"></tbody>
+    </table>
+  </div>
+  <input type="file" id="attachXcpInput" accept=".xcp" class="hidden" onchange="handleAttachXcp(event)" />
+</div>
+
+<!-- MODAL 1: CASIO FUNCTIONS & CUSTOM SNIPPETS -->
+<div class="modal-backdrop" id="catalogModal">
+  <div class="modal-card">
+    <div class="modal-head">
+      <strong>⚡ Casio fx-CP400 Functions & Snippet Triggers</strong>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <input id="catSearch" placeholder="Search function or \snippet..." style="width:210px;" oninput="renderCatalogTable()" />
+        <button onclick="resetSnippets()">Reset Defaults</button>
+        <button onclick="closeModal('catalogModal')">Close</button>
+      </div>
+    </div>
+    <div class="modal-body">
+      <div class="cat-pills" id="catPills"></div>
+      <table class="cat-table">
+        <thead><tr><th>Function / Symbol</th><th>Category</th><th>Handbook Syntax & Purpose</th><th>Snippet (\xxx)</th><th></th></tr></thead>
+        <tbody id="catTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL 2: CASIO CLASSPAD MOCK SCREEN -->
+<div class="modal-backdrop" id="screenModal" onclick="if(event.target===this) closeModal('screenModal')">
+  <div class="cp-shell">
+    <div class="cp-menubar">
+      <div><strong>⚙</strong> <span>Edit</span> <span>Action</span> <span>Interactive</span></div>
+      <button onclick="closeModal('screenModal')" style="background:#d4d0c8;color:#111;border:1px solid #888;padding:1px 6px;font-size:0.75rem;">✕</button>
+    </div>
+    <div class="cp-toolbar"><span>0.5 ½</span> <span>𝑓dx</span> <span>Simp</span> <span>∫dx</span></div>
+    <div class="cp-screen-body" id="cpScreenBody"></div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+const SNIPPET_STORE_KEY = "udfs4u_custom_snippets_v1";
+
+let allFiles = [];
+let openTabs = [];
+let tabBuffers = {};
+let activeTab = "";
+let inputState = {};
+let manualInputs = new Set();
+let dismissedInputs = new Set();
+let mockState = {};
+let catalog = [];
+let customSnippets = loadCustomSnippets();
+let selectedCat = "All";
+let lastRunResult = null;
+let lintTimer = null;
+let invData = { items: [], summary: {} };
+let attachTargetPath = "";
+
+const editor = document.getElementById("editor");
+const lineNums = document.getElementById("lineNumbers");
+
+function toast(msg, ms = 3200) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.style.display = "block";
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => { el.style.display = "none"; }, ms);
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#039;");
+}
+
+function loadCustomSnippets() {
+  try { return JSON.parse(localStorage.getItem(SNIPPET_STORE_KEY) || "{}"); } catch { return {}; }
+}
+function saveCustomSnippets() {
+  localStorage.setItem(SNIPPET_STORE_KEY, JSON.stringify(customSnippets));
+}
+function getActiveSnippets() {
+  const map = {};
+  for (const item of catalog) {
+    const trig = (customSnippets[item.id] ?? item.snip ?? "").trim();
+    if (trig.startsWith("\\") && trig.length >= 2) map[trig] = item.insert;
+  }
+  return map;
+}
+
+function getInputTypesMap() {
+  const out = {};
+  for (const [k, st] of Object.entries(inputState)) {
+    if (!dismissedInputs.has(k) && st?.type && st.type !== "auto") out[k] = st.type;
+  }
+  return out;
+}
+
+function switchView(mode) {
+  const isIde = mode === "ide";
+  document.getElementById("viewIde").classList.toggle("hidden", !isIde);
+  document.getElementById("ideHeaderControls").classList.toggle("hidden", !isIde);
+  document.getElementById("viewInventory").classList.toggle("hidden", isIde);
+  document.getElementById("btnViewIde").classList.toggle("active", isIde);
+  document.getElementById("btnViewInv").classList.toggle("active", !isIde);
+  if (!isIde) loadInventory();
+}
+
+function renderGitPill(git) {
+  const pill = document.getElementById("gitPill");
+  if (!git || !git.is_git_repo) {
+    pill.innerHTML = `Git: <span style="color:var(--muted);">local only</span>`;
+    return;
+  }
+  const dirtyCount = (git.dirty_files || []).length;
+  const dirtyHtml = dirtyCount
+    ? `<span class="git-dirty">· ${dirtyCount} change${dirtyCount > 1 ? "s" : ""}</span>`
+    : `<span style="color:var(--ok);">· synced</span>`;
+  pill.innerHTML = `<span>⎇ ${escapeHtml(git.branch || "main")}</span> ${dirtyHtml}`;
+}
+
+async function gitPull() {
+  toast("Pulling latest from GitHub...");
+  const res = await fetch("/api/git/pull", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" });
+  const data = await res.json();
+  if (!data.ok) return alert("Git Pull failed:\n" + (data.error || data.message));
+  allFiles = data.files || allFiles;
+  if (data.inventory) invData = data.inventory;
+  renderGitPill(data.status);
+  renderSidebar();
+  if (!document.getElementById("viewInventory").classList.contains("hidden")) renderInventory();
+  if (activeTab && tabBuffers[activeTab] && tabBuffers[activeTab].content === tabBuffers[activeTab].savedContent) {
+    delete tabBuffers[activeTab];
+    await openTab(encodeURIComponent(activeTab));
+  }
+  toast("Git Pull OK:\n" + data.message);
+}
+
+async function gitPush() {
+  const msg = prompt("Commit message for GitHub:", `Update UDFs (${new Date().toISOString().slice(0, 10)})`);
+  if (msg === null) return;
+  toast("Pushing to GitHub...");
+  const res = await fetch("/api/git/push", {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ message: msg }),
+  });
+  const data = await res.json();
+  if (!data.ok) return alert("Git Push failed:\n" + (data.error || "Unknown error"));
+  renderGitPill(data.status);
+  toast(data.message || "Pushed to GitHub!");
+}
+
+/* EDITOR CHROME & SNIPPETS */
+function updateEditorChrome() {
+  const count = editor.value.split("\n").length;
+  lineNums.textContent = Array.from({ length: count }, (_, i) => i + 1).join("\n");
+  document.getElementById("cursorStats").textContent = `${editor.value.length} chars · ${count} lines`;
+  if (activeTab && tabBuffers[activeTab]) {
+    tabBuffers[activeTab].content = editor.value;
+    const dirty = tabBuffers[activeTab].content !== tabBuffers[activeTab].savedContent;
+    document.getElementById("statusLeft").textContent = `${activeTab}${dirty ? " ● Unsaved" : ""}`;
+    renderTabs();
+  }
+}
+
+editor.addEventListener("scroll", () => { lineNums.scrollTop = editor.scrollTop; });
+editor.addEventListener("input", () => {
+  const pos = editor.selectionStart;
+  const m = editor.value.slice(0, pos).match(/(\\[A-Za-z0-9_]+)$/);
+  if (m) {
+    const typed = m[1], snipMap = getActiveSnippets();
+    if (snipMap[typed] && !Object.keys(snipMap).some(k => k !== typed && k.startsWith(typed))) {
+      const rep = snipMap[typed], start = pos - typed.length;
+      editor.value = editor.value.slice(0, start) + rep + editor.value.slice(pos);
+      editor.setSelectionRange(start + rep.length, start + rep.length);
+    }
+  }
+  updateEditorChrome();
+  clearTimeout(lintTimer);
+  lintTimer = setTimeout(runLint, 200);
+});
+
+editor.addEventListener("keydown", e => {
+  if ((e.ctrlKey || e.metaKey) && e.key === "Enter") { e.preventDefault(); runCode(); }
+  else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") { e.preventDefault(); saveCurrent(); }
+  else if (e.key === "Tab") {
+    const pos = editor.selectionStart;
+    const m = editor.value.slice(0, pos).match(/(\\[A-Za-z0-9_]+)$/);
+    const snipMap = getActiveSnippets();
+    if (m && snipMap[m[1]]) {
+      e.preventDefault();
+      const rep = snipMap[m[1]], start = pos - m[1].length;
+      editor.value = editor.value.slice(0, start) + rep + editor.value.slice(pos);
+      editor.setSelectionRange(start + rep.length, start + rep.length);
+      updateEditorChrome(); runLint();
+      return;
+    }
+    e.preventDefault();
+    insertText("  ");
+  }
+});
+
+function insertText(txt) {
+  const start = editor.selectionStart, end = editor.selectionEnd;
+  editor.value = editor.value.slice(0, start) + txt + editor.value.slice(end);
+  editor.focus();
+  editor.setSelectionRange(start + txt.length, start + txt.length);
+  updateEditorChrome();
+  clearTimeout(lintTimer);
+  lintTimer = setTimeout(runLint, 140);
+}
+
+/* INIT & SIDEBAR EXPLORER */
+async function init() {
+  const [catRes, fileRes] = await Promise.all([fetch("/api/catalog"), fetch("/api/files")]);
+  catalog = (await catRes.json()).catalog || [];
+  const fdata = await fileRes.json();
+  allFiles = fdata.files || [];
+  document.getElementById("sympyBadge").textContent = fdata.has_sympy ? "SymPy: ON" : "SymPy: OFF";
+  renderGitPill(fdata.git);
+  if (fdata.git?.last_sync?.message && fdata.git.is_git_repo) {
+    toast("Startup Git Pull: " + fdata.git.last_sync.message.split("\n")[0]);
+  }
+  renderSidebar();
+  if (allFiles.length > 0) await openTab(encodeURIComponent(allFiles[0].path));
+  else { clearActiveEditor(); runLint(); }
+}
+
+function clearActiveEditor() {
+  activeTab = "";
+  editor.value = "";
+  document.getElementById("varName").value = "";
+  document.getElementById("folName").value = "main";
+  document.getElementById("statusLeft").textContent = "No file open";
+  renderSidebar(); renderTabs(); updateEditorChrome();
+}
+
+function renderSidebar() {
+  const groups = {};
+  for (const f of allFiles) {
+    const key = f.in_tools_lib ? "tools / library" : (f.wace_topic ? `${f.folder} / ${f.wace_topic}` : f.folder);
+    (groups[key] = groups[key] || []).push(f);
+  }
+  const box = document.getElementById("fileList");
+  box.innerHTML = Object.keys(groups).sort().map(grp => `
+    <div class="folder-group">📁 ${escapeHtml(grp)}</div>
+    ${groups[grp].map(f => {
+      const enc = encodeURIComponent(f.path);
+      return `
+        <div class="file-item ${f.path === activeTab ? "active" : ""}" onclick="openTab('${enc}')">
+          <span class="file-name">${escapeHtml(f.name)}.txt</span>
+          <button class="icon-btn" title="Delete" onclick="deleteFile('${enc}', event)">×</button>
+        </div>
+      `;
+    }).join("")}
+  `).join("");
+}
+
+function renderTabs() {
+  document.getElementById("tabsBar").innerHTML = openTabs.map(path => {
+    const enc = encodeURIComponent(path), buf = tabBuffers[path] || {};
+    const dirty = buf.content !== buf.savedContent;
+    const parts = path.replace("@tools_lib/", "tools/").split("/");
+    return `
+      <div class="ed-tab ${path === activeTab ? "active" : ""}" onclick="switchTab('${enc}')">
+        <span class="tab-fol">${escapeHtml(parts[0] || "main")}/</span>
+        <span>${escapeHtml(parts[parts.length - 1])}</span>
+        ${dirty ? '<span class="dirty">●</span>' : ''}
+        <span class="tab-close" onclick="closeTab('${enc}', event)">×</span>
+      </div>
+    `;
+  }).join("");
+}
+
+async function openTab(encPath) {
+  const path = decodeURIComponent(encPath);
+  if (!tabBuffers[path]) {
+    const res = await fetch(`/api/file?path=${encodeURIComponent(path)}`);
+    const data = await res.json();
+    if (data.error) return alert(data.error);
+    const parts = path.split("/");
+    const savedTypes = data.meta?.input_types || {};
+    for (const [k, t] of Object.entries(savedTypes)) {
+      if (!inputState[k]) inputState[k] = { value: "", type: t };
+      else inputState[k].type = t;
+    }
+    tabBuffers[path] = {
+      content: data.content, savedContent: data.content,
+      folname: (data.meta?.category || parts[0] || "main").slice(0, 8),
+      varname: (data.meta?.name || parts[parts.length - 1].replace(/\.txt$/i, "")).slice(0, 8),
+    };
+  }
+  if (!openTabs.includes(path)) openTabs.push(path);
+  switchTab(encPath);
+  switchView("ide");
+}
+
+function switchTab(encPath) {
+  const path = decodeURIComponent(encPath);
+  if (activeTab && tabBuffers[activeTab]) {
+    tabBuffers[activeTab].content = editor.value;
+    tabBuffers[activeTab].varname = document.getElementById("varName").value;
+    tabBuffers[activeTab].folname = document.getElementById("folName").value;
+  }
+  activeTab = path;
+  const buf = tabBuffers[path];
+  editor.value = buf.content;
+  document.getElementById("varName").value = buf.varname;
+  document.getElementById("folName").value = buf.folname;
+  document.getElementById("statusLeft").textContent = path;
+  renderSidebar(); renderTabs(); updateEditorChrome(); runLint();
+}
+
+function closeTab(encPath, ev) {
+  if (ev) ev.stopPropagation();
+  const path = decodeURIComponent(encPath), buf = tabBuffers[path];
+  if (buf && buf.content !== buf.savedContent && !confirm(`Close "${path}" with unsaved changes?`)) return;
+  openTabs = openTabs.filter(p => p !== path);
+  delete tabBuffers[path];
+  if (activeTab === path) {
+    const nextPath = openTabs[openTabs.length - 1] || "";
+    if (nextPath) switchTab(encodeURIComponent(nextPath));
+    else { clearActiveEditor(); runLint(); }
+  } else renderTabs();
+}
+
+async function saveCurrent() {
+  const fol = (document.getElementById("folName").value.trim() || "main").slice(0, 8);
+  const name = (document.getElementById("varName").value.trim() || "file").slice(0, 8);
+  const targetPath = (activeTab && activeTab !== "__import__") ? activeTab : `${fol}/${name}/${name}.txt`;
+  const res = await fetch("/api/save", {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ path: targetPath, content: editor.value, input_types: getInputTypesMap() }),
+  });
+  const data = await res.json();
+  if (data.error) return alert("Save failed: " + data.error);
+  if (activeTab === "__import__") { openTabs = openTabs.filter(p => p !== "__import__"); delete tabBuffers["__import__"]; }
+  activeTab = data.path;
+  if (!openTabs.includes(activeTab)) openTabs.push(activeTab);
+  tabBuffers[activeTab] = { content: editor.value, savedContent: editor.value, varname: name, folname: fol };
+  allFiles = data.files;
+  renderGitPill(data.git);
+  renderSidebar(); renderTabs(); updateEditorChrome();
+  toast(`Saved ${data.path} + updated meta.json`);
+}
+
+async function newFile() {
+  const n = prompt("UDF name (max 8 chars, lowercase e.g. quad):", "newudf");
+  if (!n || !n.trim()) return;
+  const cat = prompt("Category (main, library, or tools-lib):", "main");
+  if (!cat || !cat.trim()) return;
+  const cleanName = n.trim().replace(/\.txt$/i, "").slice(0, 8);
+  const cleanCat = cat.trim();
+
+  let relPath = "";
+  if (cleanCat === "tools-lib") {
+    relPath = `@tools_lib/${cleanName}.txt`;
+  } else {
+    const topic = prompt("WACE Topic subpath (e.g. METHODS/v0/Draft 0 — or leave blank):", cleanCat === "main" ? "METHODS/v0/Draft 0" : "");
+    if (topic === null) return;
+    const cleanTopic = topic.trim().replace(/^\/+|\/+$/g, "");
+    relPath = cleanTopic ? `${cleanCat}/${cleanTopic}/${cleanName}/${cleanName}.txt` : `${cleanCat}/${cleanName}/${cleanName}.txt`;
+  }
+
+  const res = await fetch("/api/save", {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ path: relPath, content: "Local res\n\nmprint(Label,res)\n" }),
+  });
+  const data = await res.json();
+  if (data.error) return alert(data.error);
+  allFiles = data.files;
+  renderGitPill(data.git);
+  await openTab(encodeURIComponent(data.path));
+  if (!document.getElementById("viewInventory").classList.contains("hidden")) loadInventory();
+}
+
+async function deleteFile(encPath, ev) {
+  ev.stopPropagation();
+  const path = decodeURIComponent(encPath);
+  if (!confirm(`Delete "${path}"?`)) return;
+  const res = await fetch("/api/delete", {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ path }),
+  });
+  const data = await res.json();
+  allFiles = data.files || [];
+  renderGitPill(data.git);
+
+  // Cleanly remove from tabs and switch header/editor to next available file
+  openTabs = openTabs.filter(p => p !== path);
+  delete tabBuffers[path];
+  if (activeTab === path) {
+    const nextOpen = openTabs[openTabs.length - 1] || "";
+    if (nextOpen) {
+      activeTab = "";
+      switchTab(encodeURIComponent(nextOpen));
+    } else if (allFiles.length > 0) {
+      activeTab = "";
+      await openTab(encodeURIComponent(allFiles[0].path));
+    } else {
+      clearActiveEditor();
+      runLint();
+    }
+  } else {
+    renderSidebar();
+    renderTabs();
+  }
+}
+
+/* LINTER, INPUTS, SUBPROGRAMS, RUNNER */
+async function runLint() {
+  const varname = document.getElementById("varName").value.trim() || "file";
+  const folname = document.getElementById("folName").value.trim() || "main";
+  const res = await fetch("/api/lint", {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      content: editor.value, varname, folname,
+      dismissed_inputs: Array.from(dismissedInputs),
+      input_types: getInputTypesMap(),
+    }),
+  });
+  const data = await res.json();
+  document.getElementById("compiledPreviewBox").textContent = data.compiled_preview || "";
+
+  const msgs = [];
+  for (const e of data.errors || []) msgs.push(`<div class="msg err">✖ ${escapeHtml(e)}</div>`);
+  for (const w of data.warnings || []) msgs.push(`<div class="msg warn">⚠ ${escapeHtml(w)}</div>`);
+  for (const i of data.info || []) msgs.push(`<div class="msg info">ℹ ${escapeHtml(i)}</div>`);
+  if (!(data.errors || []).length && !(data.warnings || []).length) {
+    msgs.unshift(`<div class="msg ok">✔ Syntax, casing, blocks & ClassPad encoding OK</div>`);
+  }
+  document.getElementById("lintBox").innerHTML = msgs.join("");
+  renderInputs(data.external_inputs || []);
+  renderSubprograms(data.subprograms || []);
+}
+
+function toggleCompiledPreview() {
+  const b = document.getElementById("compiledPreviewBox");
+  b.style.display = b.style.display === "none" ? "block" : "none";
+}
+
+function renderInputs(detected) {
+  const activeDetected = detected.filter(v => !dismissedInputs.has(v));
+  const dismissedActive = detected.filter(v => dismissedInputs.has(v));
+  const rBtn = document.getElementById("restoreDismissedBtn");
+  rBtn.style.display = dismissedActive.length ? "inline-block" : "none";
+  rBtn.textContent = `Restore (${dismissedActive.length})`;
+
+  const keys = Array.from(new Set([...activeDetected, ...Array.from(manualInputs)]));
+  const box = document.getElementById("inputsBox");
+  if (!keys.length) {
+    box.innerHTML = `<span style="font-size:0.78rem;color:var(--muted);">No active test inputs.</span>`;
+    return;
+  }
+  box.innerHTML = keys.map(k => {
+    const enc = encodeURIComponent(k), st = inputState[k] || (inputState[k] = { value: "", type: "auto" });
+    return `
+      <div class="kv-row">
+        <span class="kv-label" title="${escapeHtml(k)}">${escapeHtml(k)}</span>
+        <input value="${escapeHtml(st.value)}" placeholder="${st.type==='VAR'?'e.g. t':'value (2 or x^2)'}" oninput="inputState[decodeURIComponent('${enc}')].value=this.value" />
+        <select onchange="onInputTypeChange('${enc}', this.value)">
+          <option value="auto" ${st.type==="auto"?"selected":""}>auto</option>
+          <option value="STR" ${st.type==="STR"?"selected":""}>STR</option>
+          <option value="NUM" ${st.type==="NUM"?"selected":""}>NUM</option>
+          <option value="EXPR" ${st.type==="EXPR"?"selected":""}>EXPR</option>
+          <option value="VAR" ${st.type==="VAR"?"selected":""}>VAR</option>
+        </select>
+        <button class="dismiss-btn" title="Dismiss as symbolic label" onclick="dismissInput('${enc}')">×</button>
+      </div>
+    `;
+  }).join("");
+}
+
+function onInputTypeChange(enc, val) {
+  const k = decodeURIComponent(enc);
+  if (!inputState[k]) inputState[k] = { value: "", type: val };
+  inputState[k].type = val;
+  runLint();
+}
+
+function dismissInput(enc) { const k = decodeURIComponent(enc); manualInputs.delete(k); dismissedInputs.add(k); runLint(); }
+function restoreDismissed() { dismissedInputs.clear(); runLint(); }
+function addCustomInput() {
+  const el = document.getElementById("customVarName"), name = el.value.trim();
+  if (!name) return;
+  dismissedInputs.delete(name); manualInputs.add(name);
+  if (!inputState[name]) inputState[name] = { value: "", type: "auto" };
+  el.value = ""; runLint();
+}
+
+function renderSubprograms(subs) {
+  const box = document.getElementById("subsBox");
+  if (!subs.length) { box.innerHTML = `<span style="font-size:0.78rem;color:var(--muted);">No subprogram calls detected.</span>`; return; }
+  box.innerHTML = subs.map(sp => {
+    const encName = encodeURIComponent(sp.name);
+    if (sp.found) {
+      const label = sp.path.replace("@tools_lib/", "tools/library/");
+      return `
+        <div class="sub-row">
+          <div class="sub-top"><strong>${escapeHtml(sp.name)}()</strong><span style="color:var(--ok);font-size:0.73rem;">✔ ${escapeHtml(label)}</span></div>
+          <div><button style="padding:2px 8px;font-size:0.73rem;" onclick="openTab('${encodeURIComponent(sp.path)}')">Open Tab</button></div>
+        </div>
+      `;
+    }
+    return `
+      <div class="sub-row">
+        <div class="sub-top"><strong>${escapeHtml(sp.name)}()</strong><span style="color:var(--warn);font-size:0.73rem;">Symbolic / Missing</span></div>
+        <div style="display:flex;gap:5px;">
+          <input style="flex:1;" placeholder="Mock (e.g. x^2) or blank for symbolic" value="${escapeHtml(mockState[sp.name] || "")}"
+                 oninput="mockState[decodeURIComponent('${encName}')]=this.value" />
+          <button class="btn-purple" style="padding:2px 8px;font-size:0.72rem;" onclick="createStub('${encName}')">+ Create</button>
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+async function createStub(encName) {
+  const spName = decodeURIComponent(encName);
+  const clean = spName.includes("\\") ? spName.split("\\")[1] : spName;
+  const path = `@tools_lib/${clean}.txt`;
+  await fetch("/api/save", {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ path, content: `Local res\n' Subprogram ${spName}\narg0⇒res\nReturn res\n` }),
+  });
+  const fRes = await fetch("/api/files");
+  allFiles = (await fRes.json()).files || [];
+  renderSidebar(); runLint();
+  toast(`Created subprogram in tools/library/${clean}.txt`);
+}
+
+async function runCode() {
+  const folname = document.getElementById("folName").value.trim() || "main";
+  const varname = document.getElementById("varName").value.trim() || "prog";
+  const box = document.getElementById("consoleBox");
+  box.textContent = "Running...";
+  const res = await fetch("/api/run", {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ content: editor.value, folname, inputs: inputState, mocks: mockState, dismissed_inputs: Array.from(dismissedInputs) }),
+  });
+  const data = await res.json();
+  lastRunResult = { ...data, callLabel: `${varname}()` };
+  if (data.ok) {
+    const lines = [];
+    if (data.screen_lines?.length) lines.push("[Print/Locate]:\n" + data.screen_lines.map(s => s.text).join("\n"));
+    if (data.dialogs?.length) lines.push("[Message]: " + data.dialogs.map(d => (d.title ? `${d.title}: ` : "") + d.body).join(" | "));
+    if (data.return_value !== null && data.return_value !== undefined) lines.push(`Return (${data.return_type}): ${data.return_value}`);
+    else if (data.screen_lines?.length || data.dialogs?.length) lines.push("Main: done");
+    box.textContent = (lines.join("\n\n") || "(Completed)") + `\n\n[${data.steps} steps]`;
+    document.getElementById("openScreenBtn").style.display = "inline-block";
+    openCasioScreen();
+  } else {
+    box.textContent = `ERROR: ${data.error}`;
+    document.getElementById("openScreenBtn").style.display = "none";
+  }
+}
+
+function openCasioScreen(dialogIndex = 0) {
+  if (!lastRunResult) return;
+  const r = lastRunResult;
+  let html = "";
+  if (r.screen_lines && r.screen_lines.length > 0) {
+    html += `<div class="cp-top-subbar"><span>Edit</span><span>▶</span></div><div class="cp-top-pane">${r.screen_lines.map(s => `<div>${escapeHtml(s.text)}</div>`).join("")}</div>`;
+  }
+  let mainRes = `<div class="cp-res">done</div>`;
+  if (r.return_matrix) {
+    mainRes = `<div class="cp-res"><div class="cp-matrix" style="grid-template-columns:repeat(${r.return_matrix[0].length},auto);">${r.return_matrix.flat().map(c => `<div class="cp-mat-cell">${escapeHtml(c)}</div>`).join("")}</div></div>`;
+  } else if (r.return_value !== null && r.return_value !== undefined) {
+    mainRes = `<div class="cp-res">${escapeHtml(r.return_value)}</div>`;
+  }
+  html += `<div class="cp-main-pane"><div class="cp-call">${escapeHtml(r.callLabel)}</div>${mainRes}</div>`;
+  if (r.dialogs && dialogIndex < r.dialogs.length) {
+    const dlg = r.dialogs[dialogIndex];
+    html += `<div class="cp-dialog-overlay"><div class="cp-dialog"><div class="cp-dialog-title">${escapeHtml(dlg.title || "")}</div><div class="cp-dialog-body">${escapeHtml(dlg.body)}</div><div class="cp-dialog-btns"><button onclick="openCasioScreen(${dialogIndex + 1})">OK</button><button onclick="closeModal('screenModal')">Cancel</button></div></div></div>`;
+  }
+  document.getElementById("cpScreenBody").innerHTML = html;
+  document.getElementById("screenModal").classList.add("open");
+}
+
+/* INVENTORY DASHBOARD */
+async function loadInventory() {
+  const res = await fetch("/api/inventory");
+  const data = await res.json();
+  invData = data;
+  renderGitPill(data.git);
+  renderInventory();
+}
+
+function renderInventory() {
+  const s = invData.summary || {};
+  document.getElementById("invKpis").innerHTML = `
+    <div class="kpi-card highlight"><div class="kpi-lbl">Ready to Sell</div><div class="kpi-val">${s.ready_to_sell || 0} / ${s.total || 0}</div></div>
+    <div class="kpi-card"><div class="kpi-lbl">Finished</div><div class="kpi-val">${s.finished || 0}</div></div>
+    <div class="kpi-card"><div class="kpi-lbl">QA Verified</div><div class="kpi-val">${s.verified || 0}</div></div>
+    <div class="kpi-card"><div class="kpi-lbl">Approved</div><div class="kpi-val">${s.approved || 0}</div></div>
+    <div class="kpi-card"><div class="kpi-lbl">Working / Idle</div><div class="kpi-val">${s.working || 0} / ${s.idle || 0}</div></div>
+  `;
+
+  const q = (document.getElementById("invSearch").value || "").trim().toLowerCase();
+  const filt = document.getElementById("invFilter").value;
+  const rows = (invData.items || []).filter(it => {
+    if (filt === "ready" && !it.ready_to_sell) return false;
+    if (filt === "needs_qa" && it.qa_verified) return false;
+    if (filt === "needs_approval" && it.approved) return false;
+    if (filt === "working" && it.activity !== "working") return false;
+    if (filt === "idle" && it.activity !== "idle") return false;
+    if (filt === "retired" && it.lifecycle !== "retired") return false;
+    const hay = `${it.name} ${it.folder} ${it.wace_topic} ${it.owner} ${it.notes}`.toLowerCase();
+    return !q || hay.includes(q);
+  });
+
+  document.getElementById("invBody").innerHTML = rows.map(it => {
+    const enc = encodeURIComponent(it.path);
+    return `
+      <tr>
+        <td>
+          <span class="udf-link" onclick="openTab('${enc}')">${escapeHtml(it.name)}</span>
+          ${it.ready_to_sell ? '<span class="pill pill-ready" style="margin-left:5px;">READY</span>' : ''}
+          <div style="font-size:0.72rem;color:var(--muted);">${escapeHtml(it.folder)}${it.wace_topic ? " / " + escapeHtml(it.wace_topic) : ""}</div>
+          ${it.dependencies?.length ? `<div style="font-size:0.69rem;color:#c4b5fd;">deps: ${escapeHtml(it.dependencies.join(", "))}</div>` : ""}
+        </td>
+        <td><input style="width:92px;" value="${escapeHtml(it.owner || "")}" placeholder="owner" onchange="updateMeta('${enc}', {owner:this.value})" /></td>
+        <td>
+          <select class="sel-compact ${it.status==='finished'?'sel-good':'sel-warn'}" onchange="updateMeta('${enc}', {status:this.value})">
+            <option value="in-progress" ${it.status==='in-progress'?'selected':''}>in-progress</option>
+            <option value="finished" ${it.status==='finished'?'selected':''}>finished</option>
+          </select>
+        </td>
+        <td>
+          <select class="sel-compact ${it.qa_verified?'sel-good':'sel-warn'}" onchange="updateMeta('${enc}', {qa_verified:this.value==='true'})">
+            <option value="false" ${!it.qa_verified?'selected':''}>awaiting QA</option>
+            <option value="true" ${it.qa_verified?'selected':''}>verified</option>
+          </select>
+        </td>
+        <td>
+          <select class="sel-compact ${it.approved?'sel-good':'sel-warn'}" onchange="updateMeta('${enc}', {approved:this.value==='true'})">
+            <option value="false" ${!it.approved?'selected':''}>awaiting</option>
+            <option value="true" ${it.approved?'selected':''}>approved</option>
+          </select>
+        </td>
+        <td>
+          <select class="sel-compact ${it.lifecycle==='active'?'sel-good':'sel-muted'}" onchange="updateMeta('${enc}', {lifecycle:this.value})">
+            <option value="active" ${it.lifecycle==='active'?'selected':''}>active</option>
+            <option value="retired" ${it.lifecycle==='retired'?'selected':''}>retired</option>
+          </select>
+        </td>
+        <td>
+          <select class="sel-compact ${it.activity==='working'?'sel-good':'sel-muted'}" onchange="updateMeta('${enc}', {activity:this.value})">
+            <option value="working" ${it.activity==='working'?'selected':''}>working</option>
+            <option value="idle" ${it.activity==='idle'?'selected':''}>idle</option>
+          </select>
+        </td>
+        <td style="font-size:0.75rem;color:var(--muted);white-space:nowrap;">${escapeHtml(it.last_updated || "")}</td>
+        <td style="white-space:nowrap;">
+          <span class="pill pill-ok">.txt</span>
+          <span class="pill ${it.has_text_xcp?'pill-ok':'pill-miss'}">Text</span>
+          <span class="pill ${it.has_program_xcp?'pill-ok':'pill-miss'}">Prog</span>
+          <button style="padding:2px 6px;font-size:0.71rem;" title="Attach -(Program).xcp" onclick="triggerAttachXcp('${enc}')">📎</button>
+        </td>
+        <td><input style="width:140px;" value="${escapeHtml(it.notes || "")}" placeholder="notes..." onchange="updateMeta('${enc}', {notes:this.value})" /></td>
+      </tr>
+    `;
+  }).join("") || `<tr><td colspan="10" style="text-align:center;color:var(--muted);padding:20px;">No UDFs match this filter.</td></tr>`;
+}
+
+async function updateMeta(encPath, fields) {
+  const path = decodeURIComponent(encPath);
+  const res = await fetch("/api/inventory/update", {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ path, fields }),
+  });
+  const data = await res.json();
+  if (data.error) return alert(data.error);
+  invData = data;
+  renderGitPill(data.git);
+  renderInventory();
+  toast("Updated meta.json for " + path.split("/").pop());
+}
+
+function triggerAttachXcp(encPath) {
+  attachTargetPath = decodeURIComponent(encPath);
+  document.getElementById("attachXcpInput").click();
+}
+
+function handleAttachXcp(event) {
+  const file = event.target.files[0];
+  if (!file || !attachTargetPath) return;
+  const reader = new FileReader();
+  reader.onload = async () => {
+    const bytes = new Uint8Array(reader.result);
+    let bin = "";
+    for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    const res = await fetch("/api/inventory/attach_xcp", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ path: attachTargetPath, kind: "program", bytes_b64: btoa(bin) }),
+    });
+    const data = await res.json();
+    if (data.error) return alert(data.error);
+    invData = data;
+    renderGitPill(data.git);
+    renderInventory();
+    toast("Attached Program .xcp cleanly!");
+  };
+  reader.readAsArrayBuffer(file);
+  event.target.value = "";
+}
+
+async function buildAllTextXcp() {
+  const res = await fetch("/api/inventory/build_all_text", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" });
+  const data = await res.json();
+  invData = data;
+  renderGitPill(data.git);
+  renderInventory();
+  const msg = `Built ${data.built?.length || 0} -(Text).xcp files.` + (data.errors?.length ? `\nErrors (${data.errors.length}):\n` + data.errors.join("\n") : "");
+  toast(msg, 5000);
+}
+
+async function exportApprovedRelease() {
+  const res = await fetch("/api/inventory/export_release", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" });
+  if (!res.ok) return alert((await res.json()).error || "Export failed");
+  const blob = await res.blob(), a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = "udfs4u_approved_release.zip"; a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+function exportInventoryCsv() {
+  const cols = ["name","folder","wace_topic","owner","status","qa_verified","approved","lifecycle","activity","last_updated","has_text_xcp","has_program_xcp","ready_to_sell","notes"];
+  const csv = [cols.join(","), ...(invData.items || []).map(it => cols.map(c => `"${String(it[c] ?? "").replace(/"/g,'""')}"`).join(","))].join("\n");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
+  a.download = "udfs4u_inventory.csv"; a.click();
+}
+
+/* CATALOG & EXPORT/IMPORT */
+function openCatalogModal() {
+  const cats = ["All", ...Array.from(new Set(catalog.map(c => c.cat)))];
+  document.getElementById("catPills").innerHTML = cats.map(c =>
+    `<button class="cat-pill ${c===selectedCat?"active":""}" onclick="selectedCat='${escapeHtml(c)}'; openCatalogModal();">${escapeHtml(c)}</button>`
+  ).join("");
+  renderCatalogTable();
+  document.getElementById("catalogModal").classList.add("open");
+}
+
+function renderCatalogTable() {
+  const q = (document.getElementById("catSearch").value || "").trim().toLowerCase();
+  const rows = catalog.filter(item => {
+    if (selectedCat !== "All" && item.cat !== selectedCat) return false;
+    const snip = (customSnippets[item.id] ?? item.snip ?? "").toLowerCase();
+    return !q || item.name.toLowerCase().includes(q) || item.desc.toLowerCase().includes(q) || snip.includes(q);
+  });
+  document.getElementById("catTableBody").innerHTML = rows.map(item => {
+    const curSnip = customSnippets[item.id] ?? item.snip ?? "", encIns = encodeURIComponent(item.insert);
+    return `
+      <tr>
+        <td><strong>${escapeHtml(item.name)}</strong></td>
+        <td style="color:var(--muted);font-size:0.75rem;">${escapeHtml(item.cat)}</td>
+        <td><code>${escapeHtml(item.syntax)}</code><br><span style="color:var(--muted);font-size:0.75rem;">${escapeHtml(item.desc)}</span></td>
+        <td><input class="snip-input" value="${escapeHtml(curSnip)}" oninput="customSnippets['${escapeHtml(item.id)}']=this.value.trim(); saveCustomSnippets();" /></td>
+        <td><button class="btn-purple" style="padding:3px 8px;font-size:0.73rem;" onclick="insertText(decodeURIComponent('${encIns}')); closeModal('catalogModal');">Insert</button></td>
+      </tr>
+    `;
+  }).join("");
+}
+
+function resetSnippets() {
+  if (!confirm("Reset all snippet triggers to defaults?")) return;
+  customSnippets = {}; saveCustomSnippets(); renderCatalogTable();
+}
+function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+
+async function exportXcp(includeDeps) {
+  const varname = document.getElementById("varName").value.trim() || "file";
+  const folname = document.getElementById("folName").value.trim() || "main";
+  const res = await fetch("/api/export", {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ content: editor.value, varname, folname, include_deps: includeDeps, input_types: getInputTypesMap() }),
+  });
+  if (!res.ok) return alert("Export error: " + ((await res.json()).error || "Unknown"));
+  const blob = await res.blob(), a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = includeDeps ? `${varname}_bundle.zip` : `${varname}.xcp`; a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+function importXcp(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = async () => {
+    const bytes = new Uint8Array(reader.result);
+    let bin = "";
+    for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    const res = await fetch("/api/unpack", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ bytes_b64: btoa(bin) }),
+    });
+    const data = await res.json();
+    if (!data.ok) return alert("Could not unpack .xcp: " + data.error);
+    tabBuffers["__import__"] = {
+      content: data.text, savedContent: "",
+      varname: (data.name || "file").slice(0, 8),
+      folname: (data.folder || "main").slice(0, 8),
+    };
+    if (!openTabs.includes("__import__")) openTabs.push("__import__");
+    switchTab(encodeURIComponent("__import__"));
+  };
+  reader.readAsArrayBuffer(file);
+  event.target.value = "";
+}
+
+document.getElementById("varName").addEventListener("input", runLint);
+document.getElementById("folName").addEventListener("input", runLint);
+
+init();
+</script>
+</body>
+</html>
